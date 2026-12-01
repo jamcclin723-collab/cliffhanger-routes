@@ -9,13 +9,13 @@
 <filter id="soft" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy=".25" stdDeviation=".35" flood-color="#141c20" flood-opacity=".18"/></filter>
 </defs>
 <rect width="38.72" height="64.81" fill="#e3e8eb"/><rect width="38.72" height="64.81" fill="url(#grid)"/>
-<g filter="url(#soft)"><rect x="0.9000000000000001" y="0.9000000000000001" width="36.6" height="49.8" fill="url(#mat)" rx=".35"/><rect x="12.9" y="50.2" width="6.0" height="13.7" fill="url(#mat)" rx=".35"/></g>
+<g><rect x="0.9000000000000001" y="0.9000000000000001" width="36.6" height="49.8" fill="url(#mat)" rx=".35"/><rect x="12.9" y="50.2" width="6.0" height="13.7" fill="url(#mat)" rx=".35"/></g>
 <rect x="31.900000000000002" y="26.080000000000002" width="5.220000000000002" height="18.24" fill="url(#curve)"/><rect x="31.900000000000002" y="26.080000000000002" width="5.220000000000002" height="18.24" fill="url(#dead)"/>
 <rect x="31.900000000000002" y="45.54" width="5.220000000000002" height="4.450000000000003" fill="url(#curve)"/><rect x="31.900000000000002" y="45.54" width="5.220000000000002" height="4.450000000000003" fill="url(#dead)"/>
 <rect x="31.945" y="18.835" width="5.130" height="7.200" fill="#c2cbd0" stroke="#26333a" stroke-width=".09"/>
 <rect x="31.945" y="44.365" width="5.130" height="1.130" fill="#c2cbd0" stroke="#26333a" stroke-width=".09"/>
 <rect x="37.120000000000005" y="0.8" width=".55" height="49.32" fill="#34434a"/>
-<g filter="url(#sh)" fill="none" stroke="#1e2a30" stroke-width=".08" stroke-linecap="round" stroke-linejoin="round">
+<use href="#steel" transform="translate(.12 .2)" opacity=".22"/><g id="steel" fill="none" stroke="#1e2a30" stroke-width=".08" stroke-linecap="round" stroke-linejoin="round">
 <polyline points="31.250,18.791 31.250,48.785"/>
 <polyline points="31.898,18.791 31.898,48.785"/>
 <polyline points="31.355,18.791 31.355,48.785"/>
@@ -159,7 +159,7 @@
 <polyline points="28.754,9.005 37.120,9.005"/>
 <polyline points="37.120,50.122 37.120,18.509 37.120,1.600"/>
 </g>
-<g filter="url(#sh)" fill="#26333a">
+<use href="#tubes" transform="translate(.12 .2)" opacity=".25"/><g id="tubes" fill="#26333a">
 <rect x="1.600" y="1.600" width="0.280" height="48.390"/>
 <rect x="13.540" y="1.600" width="0.280" height="61.610"/>
 <rect x="1.600" y="1.600" width="12.220" height="0.280"/>
@@ -174,15 +174,15 @@
 <rect x="13.820" y="52.480" width="3.780" height="0.280"/>
 <rect x="17.600" y="41.580" width="0.280" height="21.630"/>
 </g>
-<rect x="31.25" y="18.790000000000003" width=".65" height="30" fill="#161f24" filter="url(#sh)"/><rect x="31.3" y="18.900000000000002" width=".08" height="29.8" fill="#3a4950"/>
-<g fill="#ffffff" stroke="#3a4950" stroke-width=".075" stroke-dasharray=".28 .16" filter="url(#sh)">
+<rect x="31.25" y="18.790000000000003" width=".65" height="30" fill="#161f24"/><rect x="31.3" y="18.900000000000002" width=".08" height="29.8" fill="#3a4950"/>
+<g fill="#ffffff" stroke="#3a4950" stroke-width=".075" stroke-dasharray=".28 .16">
 <rect x="32.593" y="22.127" width="5.220" height=".46" rx=".1" transform="rotate(106.98 35.203 22.357)"/>
 <rect x="30.400" y="22.127" width="5.220" height=".46" rx=".1" transform="rotate(73.02 33.010 22.357)"/>
 </g>
 <rect x="35.660" y="44.524" width="0.361" height="0.867" rx=".05" fill="#f7f4ec" stroke="#1e2a30" stroke-width=".05"/>
-<rect x="18.105" y="1.6" width=".4" height="18.35" rx=".2" fill="url(#rail)" stroke="#a69f8f" stroke-width=".04" filter="url(#sh)"/>
-<rect x="28.500" y="1.6" width=".4" height="18.35" rx=".2" fill="url(#rail)" stroke="#a69f8f" stroke-width=".04" filter="url(#sh)"/>
-<g fill="#ffffff" stroke="#3a4950" stroke-width=".075" stroke-dasharray=".28 .16" filter="url(#sh)">
+<rect x="18.105" y="1.6" width=".4" height="18.35" rx=".2" fill="url(#rail)" stroke="#a69f8f" stroke-width=".04"/>
+<rect x="28.500" y="1.6" width=".4" height="18.35" rx=".2" fill="url(#rail)" stroke="#a69f8f" stroke-width=".04"/>
+<g fill="#ffffff" stroke="#3a4950" stroke-width=".075" stroke-dasharray=".28 .16">
 <rect x="30.769" y="19.637" width="0.461" height="3.258" rx=".1"/>
 <rect x="30.769" y="23.856" width="0.461" height="3.258" rx=".1"/>
 <rect x="30.769" y="28.169" width="0.461" height="3.248" rx=".1"/>
@@ -219,7 +219,7 @@
 <text x="23.50" y="5.80" font-size="1.15" text-anchor="middle" font-family="DM Sans,Helvetica,Arial,sans-serif" font-weight="600" fill="#3f4f56">Dipper</text>
 <text x="7.70" y="26.00" font-size="1.1" text-anchor="middle" font-family="DM Sans,Helvetica,Arial,sans-serif" font-weight="600" fill="#3f4f56">Square cage</text>
 <text x="30.00" y="34.20" font-size="1.1" text-anchor="middle" font-family="DM Sans,Helvetica,Arial,sans-serif" font-weight="600" fill="#3f4f56" transform="rotate(-90 30.00 34.20)">Bart’s Cliffhanger</text>
-<g filter="url(#soft)"><rect x="20.8" y="53.800000000000004" width="15.4" height="7.6" rx=".3" fill="#2f3c42"/></g>
+<g><rect x="20.8" y="53.800000000000004" width="15.4" height="7.6" rx=".3" fill="#2f3c42"/></g>
 <text x="21.70" y="55.90" font-size="1.15" text-anchor="start" font-family="DM Sans,Helvetica,Arial,sans-serif" font-weight="700" fill="#ffffff">Cliffhanger area</text>
 <text x="21.70" y="57.20" font-size="0.62" text-anchor="start" font-family="DM Sans,Helvetica,Arial,sans-serif" font-weight="500" fill="#aab7bc">Top-down plan</text>
 <rect x="21.7" y="58.550000000000004" width="1.6" height=".42" rx=".08" fill="#ffffff" stroke="#8fa0a7" stroke-width=".06" stroke-dasharray=".28 .16"/>
