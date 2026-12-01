@@ -21,10 +21,17 @@ function cleanMarks(marks) {
   if (!Array.isArray(marks)) return [];
   return marks.slice(0, 80).flatMap((m) => {
     if (!m || !["start", "end", "line", "move", "foot"].includes(m.t) || !Array.isArray(m.p)) return [];
-    const point = m.t === "move" || m.t === "foot";
+    const circle = (m.t === "start" || m.t === "end") && m.r != null;
+    const point = m.t === "move" || m.t === "foot" || circle;
     const p = m.p.slice(0, point ? 2 : 4000).map(Number);
     if (p.length < (point ? 2 : 4) || p.length % 2 || p.some((n) => !Number.isFinite(n) || n < -0.5 || n > 1.5)) return [];
-    return [{ t: m.t, p: p.map((n) => Math.round(n * 10000) / 10000) }];
+    const out = { t: m.t, p: p.map((n) => Math.round(n * 10000) / 10000) };
+    if (circle) {
+      const r = Number(m.r);
+      if (!Number.isFinite(r) || r < 0.003 || r > 0.3) return [];
+      out.r = Math.round(r * 10000) / 10000;
+    }
+    return [out];
   });
 }
 

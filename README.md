@@ -34,10 +34,11 @@ netlify deploy --prod
 ## Setting a route
 
 Tap **Set a route**, pinch to zoom in, then:
-1. **Start**: tap the start (or draw a loop around it). The tool switches to Path by itself.
-2. **Path**: tap points to weave the line through the area, like AutoCAD's spline. The curve runs smoothly from Start through your points to Top. Drag a handle to adjust it.
+1. **Start**: tap to place the start circle. Drag the dot on its edge to make it bigger or smaller, or drag the middle to move it. The tool switches to Path by itself.
+2. **Path**: tap points to weave the line through the area, like AutoCAD's spline. The curve runs smoothly from Start through your points to Finish. Drag a handle to adjust it.
 3. **Feet** (optional): tap any foot spots, like kicks off the wall.
-4. **Top**: tap the finish.
+4. **Finish**: tap to place the finish circle. It resizes the same way.
+Use the full-screen button (corner arrows) on the map for more room. Pinch always zooms the map.
 Pick the tape colour and grade, then save. **Undo** removes the last mark.
 
 ## The area map

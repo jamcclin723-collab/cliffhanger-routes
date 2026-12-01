@@ -111,6 +111,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,255,255,.04)}
 .stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
 .stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .zb{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.sh-map.fs{position:fixed;inset:0;z-index:60;background:#2f3c42}
 .zb button{min-width:44px;height:44px;border:0;background:rgba(40,52,58,.85);color:#fff;font-size:18px;padding:0 12px}
 .tools{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;right:10px}
 .tools button{height:44px;border:0;background:rgba(40,52,58,.88);color:#fff;padding:0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
@@ -233,7 +234,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,255,255,.04)}
     <button data-m="start"><i style="background:#3ddc7a"></i>Start</button>
     <button data-m="move"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 12C4 12 4 2 9 2s5 10 8 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Path</button>
     <button data-m="foot"><svg width="12" height="16" viewBox="-8 -14 16 26" aria-hidden="true"><g fill="#fff"><ellipse cx="0" cy="3" rx="6.5" ry="9.5"/><circle cx="-4" cy="-10" r="2.4"/><circle cx=".5" cy="-11.5" r="2.4"/><circle cx="4.8" cy="-9.5" r="2.2"/></g></svg>Feet</button>
-    <button data-m="end"><i style="background:#ffb020"></i>Top</button>
+    <button data-m="end"><i style="background:#ffb020"></i>Finish</button>
     <button data-a="undo">Undo</button><button data-a="clear">Clear</button>
    </div>
    <div class="hint" id="eHint">Pinch or use + to zoom in, then pick “Circle start” and draw a loop around the start holds.</div>
@@ -305,7 +306,7 @@ function label(r){return r.name||`${r.color} ${r.grade}`}
 
 /* ---------- drawing helpers ---------- */
 function pathD(p,w,h){let d='';for(let i=0;i<p.length;i+=2)d+=(i?'L':'M')+(p[i]*w).toFixed(1)+' '+(p[i+1]*h).toFixed(1);return d}
-function centroid(p){let x=0,y=0,n=p.length/2;for(let i=0;i<p.length;i+=2){x+=p[i];y+=p[i+1]}return[x/n,y/n]}
+function centroid(p){if(p.length===2)return[p[0],p[1]];let x=0,y=0,n=p.length/2;for(let i=0;i<p.length;i+=2){x+=p[i];y+=p[i+1]}return[x/n,y/n]}
 function smooth(P){const f=v=>v.toFixed(1);if(P.length<3)return 'M'+P.map(p=>f(p[0])+' '+f(p[1])).join('L');
  let d=`M${f(P[0][0])} ${f(P[0][1])}`;
  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
@@ -316,9 +317,13 @@ function marksSVG(marks,w,h,k,color,edit){
  const halo=`stroke="#1d272c" stroke-width="${4*k}" paint-order="stroke"`;
  for(const m of marks){
   if(m.t==='line'){const d=pathD(m.p,w,h);legacy+=`<path d="${d}" fill="none" stroke="#1d272c" stroke-opacity=".55" stroke-width="${8*k}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${tc}" stroke-width="${4.5*k}" stroke-dasharray="${11*k} ${8*k}" stroke-linecap="round" stroke-linejoin="round"/>`}
+  else if((m.t==='start'||m.t==='end')&&m.r!=null){const c=MK[m.t],cx=m.p[0]*w,cy=m.p[1]*h,R=m.r*w;
+   loops+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="${c}" fill-opacity=".24" stroke="#1d272c" stroke-opacity=".7" stroke-width="${8*k}"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${c}" stroke-width="${4.5*k}"/>`;
+   if(edit)loops+=`<circle cx="${cx+R}" cy="${cy}" r="${9*k}" fill="#fff" stroke="#1d272c" stroke-width="${3*k}"/><path d="M${cx+R-4*k} ${cy}h${8*k}" stroke="#1d272c" stroke-width="${2*k}"/>`;
+   labels+=`<text x="${cx}" y="${cy-R-11*k}" font-size="${16*k}" font-weight="700" font-family="DM Sans,sans-serif" fill="${c}" ${halo} text-anchor="middle">${m.t==='start'?'START':'FINISH'}</text>`}
   else if(m.t==='start'||m.t==='end'){const d=pathD(m.p,w,h),c=MK[m.t];let ty=1,tx=0;for(let i=1;i<m.p.length;i+=2)if(m.p[i]<ty){ty=m.p[i];tx=m.p[i-1]}
    loops+=`<path d="${d}Z" fill="${c}" fill-opacity=".24" stroke="#1d272c" stroke-opacity=".7" stroke-width="${8*k}" stroke-linejoin="round"/><path d="${d}Z" fill="none" stroke="${c}" stroke-width="${4.5*k}" stroke-linejoin="round"/>`;
-   labels+=`<text x="${tx*w}" y="${ty*h-11*k}" font-size="${16*k}" font-weight="700" font-family="DM Sans,sans-serif" fill="${c}" ${halo} text-anchor="middle">${m.t==='start'?'START':'TOP'}</text>`}
+   labels+=`<text x="${tx*w}" y="${ty*h-11*k}" font-size="${16*k}" font-weight="700" font-family="DM Sans,sans-serif" fill="${c}" ${halo} text-anchor="middle">${m.t==='start'?'START':'FINISH'}</text>`}
   else if(m.t==='foot'){const x=m.p[0]*w,y=m.p[1]*h;
    feet+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-12)" fill="#fff" stroke="#1d272c" stroke-width="${2*k}"><ellipse cx="0" cy="${3*k}" rx="${6.5*k}" ry="${9.5*k}"/><circle cx="${-4*k}" cy="${-10*k}" r="${2.4*k}"/><circle cx="${0.5*k}" cy="${-11.5*k}" r="${2.4*k}"/><circle cx="${4.8*k}" cy="${-9.5*k}" r="${2.2*k}"/></g>`}}
  const st=marks.find(m=>m.t==='start'),tp=[...marks].reverse().find(m=>m.t==='end'),mv=marks.filter(m=>m.t==='move');
@@ -339,7 +344,7 @@ function thumb(r){
 
 /* ---------- zoomable map viewer ---------- */
 function Viewer(host,o){
- host.innerHTML='<div class="vp"><div class="stage"><img alt="Area map"><svg></svg></div><div class="zb"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit">Fit</button></div></div>';
+ host.innerHTML='<div class="vp"><div class="stage"><img alt="Area map"><svg></svg></div><div class="zb"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit">Fit</button><button data-z="full" aria-label="Full screen" class="fsb"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2" pointer-events="none"><path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5"/></svg></button></div></div>';
  const vp=host.querySelector('.vp'),st=host.querySelector('.stage'),img=host.querySelector('img'),svg=host.querySelector('svg');
  const V={mode:o.mode||'pan',marks:o.marks||[],color:o.color,cur:null,dots:o.dots||[]};
  let w,h,s=1,tx=0,ty=0,fitS=1,fitted=false;
@@ -361,7 +366,10 @@ function Viewer(host,o){
   if(P.size===2){V.cur=null;const [a,b]=[...P.values()];g={pinch:1,d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,s,tx,ty};V.draw()}
   else if(P.size===1){g={x:p.x,y:p.y,tx,ty,moved:0,rid:e.target.dataset?.rid};
    const q=[+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4)];
-   if(V.mode==='start'||V.mode==='end')V.cur={t:V.mode,p:q};
+   if(o.onChange){let hit=null;for(const m of [...V.marks].reverse()){if((m.t==='start'||m.t==='end')&&m.r!=null){const cx=m.p[0]*w*s+tx,cy=m.p[1]*h*s+ty,R=m.r*w*s,d=Math.hypot(p.x-cx,p.y-cy),ex=Math.hypot(p.x-(cx+R),p.y-cy);
+     if(ex<24){hit={m,edge:1};break}if(d<R){hit={m,edge:0};break}}}
+    if(hit){g.circ=hit.m;g.edge=hit.edge;g.c0=[...hit.m.p];return}}
+   if(V.mode==='start'||V.mode==='end')g.tap=q;
    else if(V.mode==='move'){let best=null,bd=22;for(const m of V.marks)if(m.t==='move'){const d=Math.hypot(m.p[0]*w*s+tx-p.x,m.p[1]*h*s+ty-p.y);if(d<bd){bd=d;best=m}}
     if(best)g.drag=best;else g.tap=q}
    else if(V.mode!=='pan')g.tap=q}});
@@ -370,21 +378,28 @@ function Viewer(host,o){
    const ns=Math.min(Math.max(g.s*d/g.d,fitS*.8),fitS*14);const wx=(g.mx-g.tx)/g.s,wy=(g.my-g.ty)/g.s;s=ns;tx=mx-wx*s;ty=my-wy*s;apply();return}
   g.moved=Math.max(g.moved,Math.hypot(p.x-g.x,p.y-g.y));
   if(g.drag){g.drag.p=[+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4)];V.draw();return}
+  if(g.circ){const m=g.circ;if(g.edge){const r=Math.hypot((p.x-tx)/s-m.p[0]*w,(p.y-ty)/s-m.p[1]*h)/w;m.r=+Math.min(Math.max(r,.008),.16).toFixed(4)}
+   else m.p=[+(g.c0[0]+(p.x-g.x)/s/w).toFixed(4),+(g.c0[1]+(p.y-g.y)/s/h).toFixed(4)];V.draw();return}
   if(V.cur){const c=V.cur.p,lx=c[c.length-2]*w*s+tx,ly=c[c.length-1]*h*s+ty;if(Math.hypot(p.x-lx,p.y-ly)>3){c.push(+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4));V.draw()}}
   else if(V.mode==='pan'){tx=g.tx+p.x-g.x;ty=g.ty+p.y-g.y;apply()}});
  const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
   if(V.cur&&P.size===0){const c=V.cur.p;let x0=1,x1=0,y0=1,y1=0;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);y0=Math.min(y0,c[i+1]);y1=Math.max(y1,c[i+1])}
    if(Math.max((x1-x0)*w,(y1-y0)*h)*s<22){const R=.021*Math.max(w,h),cx=c[0]*w,cy=c[1]*h,q=[];for(let a=0;a<20;a++){q.push(+((cx+R*Math.cos(a/20*6.2832))/w).toFixed(4),+((cy+R*Math.sin(a/20*6.2832))/h).toFixed(4))}V.cur.p=q}
    V.marks.push(V.cur);o.onChange&&o.onChange();V.cur=null;V.draw()}
-  else if(g&&g.drag&&P.size===0){o.onChange&&o.onChange()}
-  else if(g&&g.tap&&!g.pinch&&g.moved<10&&P.size===0){V.marks.push({t:V.mode,p:g.tap});o.onChange&&o.onChange();V.draw()}
+  else if(g&&(g.drag||g.circ)&&P.size===0){if(g.moved>2)o.onChange&&o.onChange('edit')}
+  else if(g&&g.tap&&!g.pinch&&g.moved<10&&P.size===0){
+   if(V.mode==='start'||V.mode==='end'){for(let i=V.marks.length-1;i>=0;i--)if(V.marks[i].t===V.mode)V.marks.splice(i,1);V.marks.push({t:V.mode,p:g.tap,r:.034})}
+   else V.marks.push({t:V.mode,p:g.tap});
+   o.onChange&&o.onChange('add');V.draw()}
   else if(g&&!g.pinch&&g.moved<8&&g.rid&&o.onTap)o.onTap(g.rid);
   if(P.size===0)g=null;else if(P.size===1){const p=[...P.values()][0];g={x:p.x,y:p.y,tx,ty,moved:99}}};
  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
  if(o.wheel!==false)vp.addEventListener('wheel',e=>{e.preventDefault();V.touched=true;const p=loc(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
  host.querySelector('.zb').addEventListener('click',e=>{const z=e.target.dataset.z;if(!z)return;V.touched=true;const r=vp.getBoundingClientRect();
+  if(z==='full'){const box=host.closest('.sh-map')||host;V.keep=Math.abs(s-fitS)<1e-3?'fit':[(r.width/2-tx)/s,(r.height/2-ty)/s];const on=box.classList.toggle('fs');e.target.closest('button').setAttribute('aria-label',on?'Exit full screen':'Full screen');
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(V.keep==='fit'){V.keep=null;fit()}else if(V.keep){const q=vp.getBoundingClientRect();tx=q.width/2-V.keep[0]*s;ty=q.height/2-V.keep[1]*s;V.keep=null;apply()}}));return}
   if(z==='fit')fit();else zoomAt(z==='in'?1.5:1/1.5,r.width/2,r.height/2)});
- const ro=new ResizeObserver(()=>{if(!fitted||!V.touched)home();else apply()});ro.observe(vp);
+ const ro=new ResizeObserver(()=>{if(V.keep==='fit'){V.keep=null;fit()}else if(V.keep){const q=vp.getBoundingClientRect();tx=q.width/2-V.keep[0]*s;ty=q.height/2-V.keep[1]*s;V.keep=null;apply()}else if(!fitted||!V.touched)home();else apply()});ro.observe(vp);
  V.setMap(o.map);return V}
 
 /* ---------- rendering ---------- */
@@ -425,7 +440,8 @@ function renderAll(){renderHero();renderBand();renderGrid();renderRail();if(D.op
 const D={open:null,viewer:null};
 function openDetail(id){const r=S.routes.find(x=>x.id===id);if(!r)return false;
  D.open=id;$('#detail').classList.add('open');$('#dTitle').textContent=label(r);
- const pts=(r.marks||[]).flatMap(m=>m.p);let fb=null;if(pts.length){fb=[1,1,0,0];for(let i=0;i<pts.length;i+=2){fb[0]=Math.min(fb[0],pts[i]);fb[2]=Math.max(fb[2],pts[i]);fb[1]=Math.min(fb[1],pts[i+1]);fb[3]=Math.max(fb[3],pts[i+1])}}
+ const M0=routeMap(r),asp=M0.w/M0.h;let fb=null;
+ for(const m of r.marks||[]){const rr=m.r||0;for(let i=0;i<m.p.length;i+=2){if(!fb)fb=[1,1,0,0];fb[0]=Math.min(fb[0],m.p[i]-rr);fb[2]=Math.max(fb[2],m.p[i]+rr);fb[1]=Math.min(fb[1],m.p[i+1]-rr*asp);fb[3]=Math.max(fb[3],m.p[i+1]+rr*asp)}}
  D.viewer=Viewer($('#dMap'),{map:routeMap(r),marks:(r.marks||[]).slice(),color:r.color,focus:fb});
  renderDetailSide();return true}
 function renderDetailSide(){const r=S.routes.find(x=>x.id===D.open);if(!r){closeSheets();return}
@@ -435,7 +451,7 @@ function renderDetailSide(){const r=S.routes.find(x=>x.id===D.open);if(!r){close
  $('#dSide').innerHTML=`<div class="big"><span class="gr">${esc(r.grade)}</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>${esc(r.color)} tape</span></div>
   <h2 style="margin:0 0 4px;font-size:24px;font-weight:600">${esc(label(r))}</h2>
   <p class="note" style="margin:0">${r.showSetter&&r.setter?'Set by '+esc(nameOf(r.setter))+' · ':''}${esc(new Date(r.createdAt||0).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</p>
-  <div class="legend"><span><span class="sw" style="background:${MK.start}"></span>Start</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>Path</span><span><svg width="11" height="15" viewBox="-8 -14 16 26" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><g fill="#fff" stroke="#1d272c" stroke-width="1.5"><ellipse cx="0" cy="3" rx="6.5" ry="9.5"/><circle cx="-4" cy="-10" r="2.4"/><circle cx=".5" cy="-11.5" r="2.4"/><circle cx="4.8" cy="-9.5" r="2.2"/></g></svg>Feet</span><span><span class="sw" style="background:${MK.end}"></span>Top</span></div>
+  <div class="legend"><span><span class="sw" style="background:${MK.start}"></span>Start</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>Path</span><span><svg width="11" height="15" viewBox="-8 -14 16 26" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><g fill="#fff" stroke="#1d272c" stroke-width="1.5"><ellipse cx="0" cy="3" rx="6.5" ry="9.5"/><circle cx="-4" cy="-10" r="2.4"/><circle cx=".5" cy="-11.5" r="2.4"/><circle cx="4.8" cy="-9.5" r="2.2"/></g></svg>Feet</span><span><span class="sw" style="background:${MK.end}"></span>Finish</span></div>
   ${r.notes?`<p style="margin:0 0 20px">${esc(r.notes)}</p>`:''}
   <button class="btn" id="sendBtn" style="width:100%;${sent?'background:#2f7a4c':''}">${sent?'✓ Sent. Tap to undo':'I sent this'}</button>
   <p class="cap" style="margin-top:24px">SENT BY ${who.length}</p>
@@ -457,15 +473,15 @@ function openEditor(id){
  Object.assign(E,{id:r?.id||null,color:r?.color||'',grade:r?.grade||'',marks:r?JSON.parse(JSON.stringify(r.marks||[])):[]});
  $('#eTitle').textContent=r?'Edit route':'Set a route';$('#eName').value=r?.name||'';$('#eNotes').value=r?.notes||'';$('#eShow').checked=r?r.showSetter!==false:true;
  $('#editor').classList.add('open');
- E.v=Viewer($('#eMap'),{map:S.map,marks:E.marks,color:E.color,onChange:()=>{const l=E.marks[E.marks.length-1];if(l?.t==='start')setTool('move');else if(l?.t==='end')setTool('pan');edUpdate()}});
+ E.v=Viewer($('#eMap'),{map:S.map,marks:E.marks,color:E.color,onChange:kind=>{const l=E.marks[E.marks.length-1];if(kind==='add'&&l?.t==='start')setTool('move');else if(kind==='add'&&l?.t==='end')setTool('pan');edUpdate()}});
  setTool(E.marks.length?'pan':'start');edPick();edUpdate();return true}
 function setTool(m){E.v.setMode(m);const hn=$('#eHint');hn.style.opacity=1;clearTimeout(setTool.t);setTool.t=setTimeout(()=>hn.style.opacity=0,4500);document.querySelectorAll('#eTools [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
- $('#eHint').textContent={pan:'Drag to move. Pinch or use + to zoom in on the spot first.',start:'Tap the start (or draw a loop around it).',move:'Tap points to bend the path through the area, like a spline. Drag a handle to adjust it.',foot:'Tap where feet go (kicks, foot blocks).',end:'Tap the finish (or draw a loop around it).'}[m]}
+ $('#eHint').textContent={pan:'Drag to move. Pinch or use + to zoom in on the spot first.',start:'Tap to place the start circle. Drag the edge dot to resize it, or drag the middle to move it.',move:'Tap points to bend the path through the area, like a spline. Drag a handle to adjust it.',foot:'Tap where feet go (kicks, foot blocks).',end:'Tap to place the finish circle. Drag the edge dot to resize it, or drag the middle to move it.'}[m]}
 function edPick(){
  $('#eColors').innerHTML=COLORS.map(([n,c])=>`<button class="c${E.color===n?' on':''}" data-c="${n}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
  $('#eGrades').innerHTML=GRADES.map(g=>`<button class="${E.grade===g?'on':''}" data-g="${g}">${g}</button>`).join('')}
 function edUpdate(){const n=t=>E.marks.filter(m=>m.t===t).length;
- $('#eMarks').textContent=E.marks.length?`Marked: ${n('start')?'start':'no start yet'}, ${n('move')} path point${n('move')===1?'':'s'}, ${n('foot')} foot spot${n('foot')===1?'':'s'}, ${n('end')?'top':'no top yet'}.`:'Nothing marked yet. Tap Start, then Path points, then Top.'}
+ $('#eMarks').textContent=E.marks.length?`Marked: ${n('start')?'start':'no start yet'}, ${n('move')} path point${n('move')===1?'':'s'}, ${n('foot')} foot spot${n('foot')===1?'':'s'}, ${n('end')?'finish':'no finish yet'}.`:'Nothing marked yet. Tap Start, then Path points, then Finish.'}
 async function saveRoute(){
  if(!E.color)return toast('Pick the tape colour.');if(!E.grade)return toast('Pick a grade.');
  if(!E.marks.some(m=>m.t==='start'))return toast('Mark the start on the map first.');
@@ -488,7 +504,7 @@ function ensureName(force){
   $('#mOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}})}
 
 /* ---------- routing ---------- */
-function closeSheets(){$('#detail').classList.remove('open');$('#editor').classList.remove('open');D.open=null;E.open=null}
+function closeSheets(){document.querySelectorAll('.sh-map.fs').forEach(x=>x.classList.remove('fs'));$('#detail').classList.remove('open');$('#editor').classList.remove('open');D.open=null;E.open=null}
 function route(){if(!S.ready)return;const h=location.hash.slice(1);
  if(h.startsWith('route-')){const id=h.slice(6);if(D.open!==id){closeSheets();if(!openDetail(id)&&S.loaded&&!S.routes.length)location.hash='routes'}return}
  if(h==='set'){if(!E.open){closeSheets();E.open='new';openEditor()}return}
@@ -524,7 +540,7 @@ $('#eSave').onclick=saveRoute;
 ['menuBtn','menuBtn2'].forEach(id=>$('#'+id).onclick=()=>$('#drawer').classList.add('open'));
 $('#searchBtn').onclick=()=>{$('#routes').scrollIntoView();$('#q').focus()};
 $('#renameBtn').onclick=()=>{$('#drawer').classList.remove('open');ensureName(true)};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else if(D.open||E.open)location.hash='routes'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const f=document.querySelector('.sh-map.fs');if(f){f.classList.remove('fs');return}if($('#modal').classList.contains('open'))closeModal();else if(D.open||E.open)location.hash='routes'}});
 const mq=matchMedia('(max-width:760px)');const mqf=()=>{$('#menuBtn2').style.display=mq.matches?'grid':'none'};mq.addEventListener('change',mqf);mqf();
 renderAll();
 
