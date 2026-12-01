@@ -1,4 +1,4 @@
-# Cliffhanger Routes
+# NI Routes
 
 A whiteboard-style route board for the cliffhanger area: set a route, tag its tape colour and V grade, circle the start and top on the area drawing, and let climbers add their name when they send it.
 
@@ -46,6 +46,18 @@ Pick the tape colour and grade, then save. **Undo** removes the last mark.
 `public/map.svg` is the top-down map built from your AutoCAD drawing. It's a vector file, so it stays sharp at any zoom.
 - Routes store their circles relative to the map. If you redraw the area later, keep the same outline and framing so existing circles still land on the right holds.
 - To use a different file (a PNG or JPG works too), change `MAP_URL` near the top of the script in `public/index.html`. The area name shown on the page is `AREA_NAME` on the line above it.
+
+## Setter mode (hidden)
+
+For setting routes on someone else's behalf, or fixing names that got messed up. Any setter who knows the trick can use it, with no code.
+
+**Turn it on:** tap the **NI Routes** logo 5 times quickly. A small "Setter mode" tag appears at the top.
+- **Set a route:** a "Set by" box appears, so you can type anyone's name (it suggests names already on the board). It works when editing old routes too.
+- **Open a route:** each name under "Sent by" gets an × to remove it, and an "Add a name" box lets you add anyone's send.
+
+**Turn it off:** tap the "Setter mode" tag. Your own name goes back to being the default. Setter mode stays on, on that phone only, until you turn it off.
+
+It's hidden, not locked: anyone who discovers the 5 taps can use it. If you set a gym code (below), it still applies in setter mode, so outsiders can't make changes.
 
 ## Optional: a gym code
 

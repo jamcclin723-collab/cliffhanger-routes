@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cliffhanger Routes</title>
+<title>NI Routes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20123%20123%22%3E%3Crect%20width%3D%22123%22%20height%3D%22123%22%20rx%3D%2218%22%20fill%3D%22%233a4950%22/%3E%3Cg%20fill%3D%22%23fff%22%20transform%3D%22translate%285%207%29%20scale%28.9%29%22%3E%3Cpath%20d%3D%22M13%20102V7H30.5L56%2055.5V7H74.5V102H56L30.5%2049V102Z%22/%3E%3Cpath%20d%3D%22M89%2026.5L108.5%2040.6V102H89Z%22/%3E%3Cpath%20d%3D%22M89.6%2022.4L108.5%208.4V34Z%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
 <style>
@@ -28,8 +29,10 @@ button{cursor:pointer}
 .dots .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--mute);margin-bottom:6px}
 main{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 62%,var(--bg) 100%)}
 header{display:flex;align-items:center;gap:24px;padding:34px clamp(20px,5vw,64px) 0}
-.logo{font-size:30px;font-weight:500;letter-spacing:-.01em;margin-right:auto}
-.logo span{color:#93a5ac}
+.logo{font-size:30px;letter-spacing:-.01em;margin-right:auto;display:flex;align-items:baseline;gap:.28em;line-height:1}
+.logo .nim{height:1.04em;width:auto;fill:#fff;align-self:flex-end;margin-bottom:-.03em;margin-right:.06em;flex:none}
+.logo span{font-weight:400;color:#a3b3b9}
+.logo i{font-style:normal;color:#fff;margin-left:-.26em}
 nav{display:flex;gap:32px;align-items:center}
 nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:8px 0;border-bottom:2px solid transparent}
 nav a.on{color:#fff;border-color:#8c9ca2}
@@ -37,19 +40,21 @@ nav a.on{color:#fff;border-color:#8c9ca2}
 .btn{background:var(--btn);border:0;padding:14px 24px;font-weight:500;font-size:15px;color:#fff;min-height:44px;transition:background .2s}
 .btn:hover{background:#6c7e85}.btn.ghost{background:transparent;border:1px solid var(--line)}
 .btn:disabled{opacity:.5;cursor:default}
-.hero{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:clamp(20px,3vw,48px);padding:40px clamp(20px,5vw,64px) 48px;align-items:center;min-height:540px}
+.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:clamp(28px,5vw,80px);padding:40px clamp(20px,5vw,64px) 52px;align-items:start}
 .prog .n{font-size:17px}
 .bar{height:3px;background:rgba(255,255,255,.15);margin:10px 0 16px}.bar i{display:block;height:100%;background:#93a5ac;width:0;transition:width .6s}
 .prog h3{margin:0 0 6px;font-size:17px;font-weight:600}
 .prog p{margin:0;font-size:13px;color:var(--mute);line-height:1.8}
-.stack{height:440px;display:flex;align-items:stretch;gap:10px;padding:0 4%;filter:drop-shadow(0 30px 34px rgba(0,0,0,.25))}
-.strip{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--soft)}
-.seg{display:flex;flex-direction:column-reverse;gap:3px;width:100%;min-height:6px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
-.seg i{flex:1;min-height:4px;border-radius:5px;box-shadow:inset 0 -10px 14px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35)}
-.seg.none{background:rgba(255,255,255,.1);border-radius:5px}
-.uplist{max-height:360px;overflow:auto;display:grid;margin-top:4px}
-.uplist button{display:flex;gap:4px;align-items:center;background:none;border:0;padding:7px 0;text-align:left;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
-.uplist button:hover{color:#fff}.uplist b{width:40px;color:#fff;font-weight:600}.uplist p{font-size:13px;color:var(--mute);margin:0}
+.gchart{margin-top:34px;padding-top:18px;border-top:1px solid var(--line)}.gchart .cap{margin-bottom:10px}
+.stack{height:96px;display:flex;align-items:stretch;gap:5px}
+.strip{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--mute)}
+.seg{display:block;width:100%;min-height:3px;border-radius:3px 3px 1px 1px;background:rgba(255,255,255,.22);transition:height .7s cubic-bezier(.2,.8,.2,1),background .2s}
+.strip:hover .seg{background:rgba(255,255,255,.38)}.strip.on .seg{background:#e3e9eb}
+.seg.none{background:rgba(255,255,255,.08)}
+.uplist{max-height:470px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:32px;margin-top:8px;align-content:start}
+.uplist button{display:flex;gap:6px;align-items:center;background:none;border:0;padding:10px 2px;text-align:left;font-size:15px;color:#fff;border-bottom:1px solid var(--line);min-height:44px}
+.uplist .nm2{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uplist small{color:var(--mute);font-size:13px;white-space:nowrap}
+.uplist button:hover{background:rgba(255,255,255,.04)}.uplist b{width:42px;color:#fff;font-weight:600}.uplist p{font-size:13px;color:var(--mute);margin:0}
 .brd{display:grid;gap:6px}
 .br{display:grid;grid-template-columns:minmax(0,1.2fr) 70px minmax(0,2fr);align-items:center;gap:18px;background:var(--panel);padding:12px 18px}
 .br.hd{background:none;padding-block:0 4px;font-size:13px;color:var(--mute)}
@@ -60,8 +65,8 @@ nav a.on{color:#fff;border-color:#8c9ca2}
 .tk{background:rgba(0,0,0,.16);padding:5px 10px;font-size:14px}.tk.me{background:#2f7a4c}
 .add{min-height:36px;border:1px dashed rgba(255,255,255,.4);background:none;padding:0 12px;font-size:14px}
 .add.done{border-style:solid;border-color:#5fd38a;color:#a6ecbb}
-.strip b{font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}.strip small{font-size:13px}
-.strip.on small{color:#fff;text-decoration:underline}
+.strip b{font-size:12px;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums;min-height:15px}.strip small{font-size:11px}
+.strip.on small,.strip.on b{color:#fff}
 .blk{display:grid;place-items:center;font-weight:600;font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.35);color:#fff;box-shadow:inset 0 -20px 30px rgba(0,0,0,.15)}
 .chip{display:inline-flex;align-items:center;gap:10px;background:rgba(0,0,0,.14);padding:8px 14px;border-radius:8px;font-size:14px}
 .chip b{width:10px;height:10px;border-radius:50%;background:#93d7a5}
@@ -74,7 +79,8 @@ h1{font-size:clamp(32px,3.4vw,44px);line-height:1.05;font-weight:600;margin:18px
 .newest button,.lb button{background:none;border:0;padding:0;text-align:left}
 .newest strong,.lb strong{display:block;font-weight:500;font-size:15px}
 .newest small,.lb small{color:var(--mute);font-size:13px}
-.tile{padding:0!important;background:#d5d9db;display:grid;cursor:pointer;border:0}
+.tile{padding:0!important;background:var(--panel);display:grid;cursor:pointer;border:0;border-inline:1px solid var(--line);color:#fff}
+.tl{display:grid;place-content:center;justify-items:center;gap:2px;min-height:150px}.tl small{color:var(--mute);font-size:13px}.tl strong{font-size:44px;font-weight:600;line-height:1.05}.tl span{font-size:13px;color:var(--soft)}
 .tile svg{width:100%;height:100%;min-height:150px}
 .lb{display:grid;gap:10px}.lb button{display:flex;justify-content:space-between;width:100%;gap:12px}
 .sec{padding:clamp(36px,4vw,64px) clamp(20px,5vw,64px)}
@@ -142,15 +148,23 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .modal.open{display:grid}
 .modal .pn{background:var(--rail);padding:26px;width:min(440px,100%);max-height:90vh;overflow:auto}
 .modal h3{margin:0 0 12px;font-size:22px;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border:1px solid rgba(255,176,32,.45);color:#fff;padding:8px 12px;font-size:13px;min-height:40px;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:#ffb020;flex:none}.pill em{font-style:normal}.pill b{font-weight:400}.pill span{color:var(--mute);margin-left:2px}.pill[hidden]{display:none}
+.adm>span{color:#ffcf75!important}.adm[hidden]{display:none}
+.who .x{background:none;border:0;color:var(--mute);padding:0 0 0 8px;font-size:15px;min-height:0}
+.who .x:hover{color:#fff}
+.addname{display:flex;gap:8px;margin:-10px 0 22px}.addname input{flex:1;background:rgba(0,0,0,.16);border:1px solid rgba(255,176,32,.45);padding:10px 12px;min-height:44px;font-size:16px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#22303a;padding:12px 18px;z-index:50;display:none;max-width:90vw}
 .note{font-size:13px;color:var(--mute)}
-@media(max-width:1100px){.hero{grid-template-columns:200px minmax(0,1fr)}.hero .intro{grid-column:1/-1;order:-1}.stack{height:380px}}
+@media(max-width:1000px){.hero{grid-template-columns:1fr}.hero .intro{order:-1}.gchart{max-width:520px}}
 @media(max-width:760px){
  .app{grid-template-columns:1fr}.rail{display:none}
  header{padding:14px 16px 0;gap:10px}nav{display:none}.logo{font-size:24px}
  header .btn{padding:10px 14px}
+ .pill span,.pill em{display:none}.pill{padding:6px 9px;font-size:12px;min-height:36px;gap:6px}
+ header .btn{white-space:nowrap}
  .hero{grid-template-columns:1fr;padding:20px 16px 28px;gap:20px;min-height:0}
- .stack{height:240px;gap:4px;padding:0}.strip small{font-size:11px}.strip b{font-size:14px}
+ .stack{height:84px;gap:3px}.uplist{max-height:none}
  .br{grid-template-columns:minmax(0,1fr) 54px;gap:8px 12px;padding:12px 14px}.br .ticks{grid-column:1/-1}.br.hd{display:none}
  .band{grid-template-columns:1fr}.band .tile{height:170px}
  .newest{grid-template-columns:1fr}
@@ -174,11 +188,12 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
  </aside>
  <main>
   <header>
-   <div class="logo">Cliff<span>hang</span>er.</div>
+   <div class="logo" role="img" aria-label="NI Routes"><svg class="nim" viewBox="12 6 98 97" aria-hidden="true"><path d="M13 102V7H30.5L56 55.5V7H74.5V102H56L30.5 49V102Z"/><path d="M89 26.5L108.5 40.6V102H89Z"/><path d="M89.6 22.4L108.5 8.4V34Z"/></svg><span>Routes</span><i>.</i></div>
    <nav>
     <a href="#home" class="on">Home</a><a href="#routes">The board</a>
     <button class="ic" id="searchBtn" aria-label="Search routes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
    </nav>
+   <button class="pill" id="adminPill" hidden aria-label="Setter mode is on. Tap to turn it off."><i></i><b>Setter<em> mode</em></b><span>Exit</span></button>
    <button class="btn" id="setBtn">Set a route</button>
    <button class="ic" id="menuBtn2" aria-label="Open menu" style="display:none"><svg width="24" viewBox="0 0 26 18" fill="none" stroke="#fff" stroke-width="2"><path d="M1 1h24M9 9h16M15 17h10"/></svg></button>
   </header>
@@ -190,12 +205,11 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
     <h3>Up right now</h3>
     <div class="uplist" id="uplist"><p>Loading routes…</p></div>
    </div>
-   <div class="stack" id="stack" aria-label="Routes by tape colour"></div>
    <div class="intro">
     <span class="chip"><b></b><span id="areaName">Cliffhanger area</span></span>
-    <h1>Every route on the wall, mapped</h1>
-    <p class="lead">Put up a climb, tag it with a tape colour and grade, then circle the start and top on the area blueprint so anyone can find it. Tap a grade to see its routes.</p>
+    <h1 style="margin-bottom:24px">Every route on the rig, mapped</h1>
     <button class="btn" id="setBtn2">Set a new route</button>
+    <div class="gchart"><p class="cap">ROUTES BY GRADE</p><div class="stack" id="stack" aria-label="Routes by grade"></div></div>
    </div>
   </section>
 
@@ -241,7 +255,9 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
    <div class="hint" id="eHint">Pinch or use + to zoom in, then pick “Circle start” and draw a loop around the start holds.</div>
   </div>
   <div class="sh-side">
+   <p class="lead" style="margin:0 0 20px;color:var(--soft)">Put up a climb, tag it with a tape colour and grade, then circle the start and finish on the area map so anyone can find it.</p>
    <label class="field"><span>Route name</span><input id="eName" maxlength="60" placeholder="e.g. Crimp Tax"></label>
+   <label class="field adm" id="eSetterWrap" hidden><span>Set by (setter mode)</span><input id="eSetter" maxlength="30" list="nameList" autocomplete="off" placeholder="Setter's name"></label>
    <div class="field"><span>Tape colour</span><div class="pick" id="eColors"></div></div>
    <div class="field"><span>Grade</span><div class="pick" id="eGrades"></div></div>
    <label class="field"><span>Beta notes (optional)</span><textarea id="eNotes" rows="3" maxlength="400" placeholder="Match on the sloper, heel hook left"></textarea></label>
@@ -252,7 +268,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 </div>
 
 <div class="drawer" id="drawer"><div class="pn">
- <div class="logo" style="margin:0 0 10px">Cliff<span>hang</span>er.</div>
+ <div class="logo" style="margin:0 0 10px" role="img" aria-label="NI Routes"><svg class="nim" viewBox="12 6 98 97" aria-hidden="true"><path d="M13 102V7H30.5L56 55.5V7H74.5V102H56L30.5 49V102Z"/><path d="M89 26.5L108.5 40.6V102H89Z"/><path d="M89.6 22.4L108.5 8.4V34Z"/></svg><span>Routes</span><i>.</i></div>
  <a href="#home" data-x>Home</a><a href="#routes" data-x>The board</a>
  <hr style="border:0;border-top:1px solid var(--line);width:100%">
  <div><p class="note" style="margin:0 0 6px">Your name on the board</p><button class="btn ghost" id="renameBtn">Change my name</button></div>
@@ -261,6 +277,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 
 <div class="modal" id="modal"><div class="pn" id="mBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<datalist id="nameList"></datalist>
 
 <script>
 {
@@ -292,7 +309,7 @@ const API={
  async state(){const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
  async call(method,path,body){
   for(let t=0;t<3;t++){
-   const r=await fetch('/api/'+path,{method,headers:{'content-type':'application/json','x-gym-code':lsGet('ch-code')||''},body:body?JSON.stringify(body):undefined});
+   const r=await fetch('/api/'+path,{method,headers:{'content-type':'application/json','x-gym-code':lsGet('ch-code')||'','x-setter-mode':isAdmin()?'1':''},body:body?JSON.stringify(body):undefined});
    if(r.status===401){if(!(await askCode(t>0)))throw new Error('A gym code is needed to make changes.');continue}
    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j}
   throw new Error('That gym code did not work.')}};
@@ -303,6 +320,17 @@ function askCode(wrong){return new Promise(res=>{closeModal.res=res;
 async function refresh(){try{const d=await API.state();S.routes=(d.routes||[]).filter(r=>CMAP[r.color]&&gi(r.grade)>=0);S.sends=d.sends||{};S.online=true}
  catch(e){if(S.online)toast("Can't reach the route list right now.");S.online=false}
  S.loaded=true;schedule()}
+/* ---------- setter mode (hidden) ---------- */
+const isAdmin=()=>!!lsGet('ch-admin');
+function knownNames(){const s=new Set();Object.values(S.sends).forEach(l=>l.forEach(n=>s.add(n)));S.routes.forEach(r=>r.setter&&s.add(r.setter));if(myName())s.add(myName());return [...s].sort((a,b)=>a.localeCompare(b))}
+function renderAdmin(){const on=isAdmin();$('#adminPill').hidden=!on;$('#eSetterWrap').hidden=!on;
+ $('#nameList').innerHTML=knownNames().map(n=>`<option value="${esc(n)}"></option>`).join('')}
+function adminOn(){lsSet('ch-admin','1');renderAdmin();schedule();toast('Setter mode on. Tap the tag at the top to turn it off.')}
+function adminOff(){lsSet('ch-admin','');renderAdmin();schedule();toast('Setter mode off.')}
+let taps=[];
+document.addEventListener('click',e=>{if(!e.target.closest('.logo'))return;const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
+ if(taps.length>=5){taps=[];if(isAdmin())toast('Setter mode is already on.');else{$('#drawer').classList.remove('open');adminOn()}}});
+async function adminSend(rid,name,add){if(!name)return;try{await API.call(add?'POST':'DELETE','sends',{routeId:rid,name});const l=sendersOf(rid).filter(x=>!same(x,name));S.sends[rid]=add?l.concat(name):l;schedule();refresh()}catch(e){toast('Could not save that. '+e.message)}}
 function label(r){return r.name||`${r.color} ${r.grade}`}
 
 /* ---------- drawing helpers ---------- */
@@ -353,7 +381,7 @@ function Viewer(host,o){
  function apply(){const W=vp.clientWidth||1,H=vp.clientHeight||1;msv.setAttribute('viewBox',`${(-tx/s).toFixed(3)} ${(-ty/s).toFixed(3)} ${(W/s).toFixed(3)} ${(H/s).toFixed(3)}`);V.draw()}
  function fit(){const r=vp.getBoundingClientRect();if(!r.width||!r.height)return;fitS=Math.min(r.width/w,r.height/h);s=fitS;tx=(r.width-w*s)/2;ty=(r.height-h*s)/2;fitted=true;apply()}
  function home(){fit();if(fitted&&o.focus){const b=o.focus,r=vp.getBoundingClientRect(),bw=Math.max(b[2]-b[0],.12)*w,bh=Math.max(b[3]-b[1],.12)*h;
-  const ns=Math.min(Math.max(Math.min(r.width/bw,r.height/bh)*.82,fitS),fitS*6);s=ns;tx=r.width/2-(b[0]+b[2])/2*w*s;ty=r.height/2-(b[1]+b[3])/2*h*s;apply()}}
+  const uh=Math.max(r.height-64,80);const ns=Math.min(Math.max(Math.min(r.width/bw,uh/bh)*.82,fitS),fitS*6);s=ns;tx=r.width/2-(b[0]+b[2])/2*w*s;ty=uh/2-(b[1]+b[3])/2*h*s;apply()}}
  function zoomAt(f,cx,cy){const ns=Math.min(Math.max(s*f,fitS*.8),fitS*14);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
  V.draw=()=>{const k=1/s;let out=marksSVG(V.marks,w,h,k,V.color,!!o.onChange);
   if(V.cur)out+=marksSVG([V.cur],w,h,k,V.color);
@@ -408,16 +436,16 @@ function Viewer(host,o){
 function renderHero(){
  const total=S.routes.length,byG=[...S.routes].sort((a,b)=>gi(a.grade)-gi(b.grade)||label(a).localeCompare(label(b)));
  $('#pN').textContent='/'+String(total).padStart(2,'0');
- $('#uplist').innerHTML=!S.loaded?'<p>Loading routes…</p>':total?byG.map(r=>`<button data-open="${esc(r.id)}"><b>${esc(r.grade)}</b><span class="sw" style="background:${esc(CMAP[r.color])}"></span><span>${esc(label(r))}</span></button>`).join(''):'<p>No routes up yet.</p>';
+ $('#uplist').innerHTML=!S.loaded?'<p>Loading routes…</p>':total?byG.map(r=>{const n=sendersOf(r.id).length;return `<button data-open="${esc(r.id)}"><b>${esc(r.grade)}</b><span class="sw" style="background:${esc(CMAP[r.color])}"></span><span class="nm2">${esc(label(r))}</span><small>${n} send${n===1?'':'s'}</small></button>`}).join(''):'<p>No routes up yet.</p>';
  $('#areaName').textContent=`${AREA_NAME} · ${total} route${total===1?'':'s'}`;
  const hi=Math.max(6,...S.routes.map(r=>gi(r.grade))),gs=GRADES.slice(0,hi+1),by=g=>byG.filter(r=>r.grade===g),max=Math.max(1,...gs.map(g=>by(g).length)),fg=$('#fGrade').value;
- $('#stack').innerHTML=gs.map(g=>{const rs=by(g);return `<button class="strip${fg===g?' on':''}" data-rg="${g}" aria-label="${rs.length} ${g} routes"><b>${rs.length||''}</b><span class="seg${rs.length?'':' none'}" style="height:${(rs.length/max*78).toFixed(1)}%">${rs.map(r=>`<i style="background:${esc(CMAP[r.color])}" title="${esc(label(r))}"></i>`).join('')}</span><small>${g}</small></button>`}).join('')}
+ $('#stack').innerHTML=gs.map(g=>{const rs=by(g);return `<button class="strip${fg===g?' on':''}" data-rg="${g}" aria-label="${rs.length} ${g} routes"><b>${rs.length||''}</b><span class="seg${rs.length?'':' none'}" style="height:${(rs.length/max*70).toFixed(1)}%"></span><small>${g}</small></button>`}).join('')}
 function block(r,extra=''){return `<div class="blk" style="background:${esc(CMAP[r.color])};${r.color==='White'||r.color==='Yellow'?'color:#22303a;text-shadow:none;':''}${extra}">${esc(r.grade)}</div>`}
 function renderBand(){
  const nw=[...S.routes].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  const item=(r,sub)=>`<button data-open="${esc(r.id)}"><strong><span class="sw" style="background:${esc(CMAP[r.color])}"></span>${esc(label(r))} · ${esc(r.grade)}</strong><small>${sub}</small></button>`;
  $('#newest').innerHTML=nw.length?nw.slice(0,2).map(r=>item(r,`${sendersOf(r.id).length} send${sendersOf(r.id).length===1?'':'s'} · ${esc(new Date(r.createdAt||0).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}`)).join(''):'<small style="color:var(--mute)">Nothing set yet. Be the first.</small>';
- $('#tile').innerHTML=nw[0]?block(nw[0],'font-size:48px;min-height:150px'):'';$('#tile').dataset.open=nw[0]?.id||'';
+ $('#tile').innerHTML=nw[0]?`<div class="tl"><small>Newest</small><strong>${esc(nw[0].grade)}</strong><span><span class="sw" style="background:${esc(CMAP[nw[0].color])}"></span>${esc(nw[0].color)}</span></div>`:'';$('#tile').dataset.open=nw[0]?.id||'';
  const pop=[...S.routes].map(r=>[r,sendersOf(r.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('#lb').innerHTML=pop.length?pop.map(([r,n])=>item(r,`${n} send${n===1?'':'s'}`)).join(''):'<small style="color:var(--mute)">No sends logged yet.</small>'}
 function filtered(){
@@ -436,7 +464,7 @@ function resolveNames(){}
 function renderRail(){const f=$('#fColor').value;
  $('#railDots').innerHTML='<span class="lbl">Filter by colour</span>'+COLORS.map(([n,c])=>`<button data-rc="${n}" class="${f===n?'on':''}" style="background:${c}" aria-label="${n} routes" title="${n}"></button>`).join('')}
 let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderAll()})}
-function renderAll(){renderHero();renderBand();renderGrid();renderRail();if(D.open)renderDetailSide();route()}
+function renderAll(){renderAdmin();renderHero();renderBand();renderGrid();renderRail();if(D.open)renderDetailSide();route()}
 
 /* ---------- route detail ---------- */
 const D={open:null,viewer:null};
@@ -457,7 +485,7 @@ function renderDetailSide(){const r=S.routes.find(x=>x.id===D.open);if(!r){close
   ${r.notes?`<p style="margin:0 0 20px">${esc(r.notes)}</p>`:''}
   <button class="btn" id="sendBtn" style="width:100%;${sent?'background:#2f7a4c':''}">${sent?'✓ Sent. Tap to undo':'I sent this'}</button>
   <p class="cap" style="margin-top:24px">SENT BY ${who.length}</p>
-  <div class="who">${who.length?who.map(u=>`<span>${esc(nameOf(u))}</span>`).join(''):'<span class="note" style="background:none;padding:0">Nobody yet. Get the first send.</span>'}</div>
+  <div class="who">${who.length?who.map(u=>`<span>${esc(nameOf(u))}${isAdmin()?`<button class="x" data-unsend="${esc(u)}" aria-label="Remove ${esc(u)}">×</button>`:''}</span>`).join(''):'<span class="note" style="background:none;padding:0">Nobody yet. Get the first send.</span>'}</div>${isAdmin()?`<div class="addname"><input id="addName" list="nameList" maxlength="30" placeholder="Add a name (setter mode)" autocomplete="off"><button class="btn" id="addNameBtn">Add</button></div>`:''}
   ${canDel?`<div class="row"><button class="btn ghost" id="editBtn">Edit route</button><button class="btn ghost" id="delBtn">Take down</button></div>`:''}`;
  resolveNames(who.concat(r.setter||[]))}
 async function toggleSend(r=D.open,b=$('#sendBtn')){if(!r||!(await ensureName()))return;if(b)b.disabled=true;
@@ -476,6 +504,7 @@ function openEditor(id){
  $('#eTitle').textContent=r?'Edit route':'Set a route';$('#eName').value=r?.name||'';$('#eNotes').value=r?.notes||'';$('#eShow').checked=r?r.showSetter!==false:true;
  $('#editor').classList.add('open');document.documentElement.classList.add('lock');
  E.v=Viewer($('#eMap'),{map:S.map,marks:E.marks,color:E.color,onChange:kind=>{const l=E.marks[E.marks.length-1];if(kind==='add'&&l?.t==='start')setTool('move');else if(kind==='add'&&l?.t==='end')setTool('pan');edUpdate()}});
+ $('#eSetter').value=r?.setter||myName();
  setTool(E.marks.length?'pan':'start');edPick();edUpdate();return true}
 function setTool(m){E.v.setMode(m);const hn=$('#eHint');hn.style.opacity=1;clearTimeout(setTool.t);setTool.t=setTimeout(()=>hn.style.opacity=0,4500);document.querySelectorAll('#eTools [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  $('#eHint').textContent={pan:'Drag to move. Pinch or use + to zoom in on the spot first.',start:'Tap to place the start circle. Drag the edge dot to resize it, or drag the middle to move it.',move:'Tap points to bend the path through the area, like a spline. Drag a handle to adjust it.',foot:'Tap where feet go (kicks, foot blocks).',end:'Tap to place the finish circle. Drag the edge dot to resize it, or drag the middle to move it.'}[m]}
@@ -488,7 +517,7 @@ async function saveRoute(){
  if(!E.color)return toast('Pick the tape colour.');if(!E.grade)return toast('Pick a grade.');
  if(!E.marks.some(m=>m.t==='start'))return toast('Mark the start on the map first.');
  if(!(await ensureName()))return;
- const doc={id:E.id||undefined,name:$('#eName').value.trim().slice(0,60),color:E.color,grade:E.grade,notes:$('#eNotes').value.trim().slice(0,400),showSetter:$('#eShow').checked,setter:myName(),marks:E.marks};
+ const doc={id:E.id||undefined,name:$('#eName').value.trim().slice(0,60),color:E.color,grade:E.grade,notes:$('#eNotes').value.trim().slice(0,400),showSetter:$('#eShow').checked,setter:(isAdmin()&&$('#eSetter').value.trim())||myName(),marks:E.marks};
  const b=$('#eSave');b.disabled=true;
  try{const j=await API.call('POST','routes',doc);toast(E.id?'Route updated.':'Route saved. Nice set!');await refresh();location.hash='route-'+j.id}
  catch(e){toast('Could not save. '+e.message)}
@@ -528,6 +557,9 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-mclose]')||e.target.id==='modal'){closeModal();return}
  if(e.target.closest('[data-x]')||e.target.id==='drawer'){$('#drawer').classList.remove('open')}
  if(e.target.id==='sendBtn')toggleSend();
+ const un=e.target.closest('[data-unsend]');if(un&&isAdmin()){adminSend(D.open,un.dataset.unsend,false);return}
+ if(e.target.id==='addNameBtn'){const v=$('#addName').value.trim().slice(0,30);adminSend(D.open,v,true);return}
+ if(e.target.closest('#adminPill')){adminOff();return}
  const tk=e.target.closest('[data-tick]');if(tk){toggleSend(tk.dataset.tick,tk);return}
  const rg=e.target.closest('[data-rg]');if(rg){const f=$('#fGrade');f.value=f.value===rg.dataset.rg?'':rg.dataset.rg;renderGrid();renderHero();$('#routes').scrollIntoView();return}
  if(e.target.id==='delBtn')askDelete();

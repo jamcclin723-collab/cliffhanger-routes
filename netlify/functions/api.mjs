@@ -5,6 +5,7 @@
 //   POST   /api/sends              -> { routeId, name }  add a name to a route
 //   DELETE /api/sends              -> { routeId, name }  remove a name
 // Optional: set the GYM_CODE environment variable in Netlify to require a code for any change.
+// Setter mode (5 taps on the logo) sends x-setter-mode: 1, which lets an edit change who set a route.
 import { getStore } from "@netlify/blobs";
 
 const COLORS = ["Red", "Orange", "Yellow", "Green", "Teal", "Blue", "Purple", "Pink", "White", "Black"];
@@ -55,6 +56,7 @@ export default async (req) => {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
   const method = req.method;
+  const isAdmin = req.headers.get("x-setter-mode") === "1";
 
   try {
     if (method === "GET" && parts[0] === "state") return json(await readState(store));
@@ -83,7 +85,7 @@ export default async (req) => {
         color: b.color,
         grade: b.grade,
         notes: clean(b.notes, 400),
-        setter: old?.setter || clean(b.setter, 30),
+        setter: isAdmin ? clean(b.setter, 30) || old?.setter || "" : old?.setter || clean(b.setter, 30),
         showSetter: b.showSetter !== false,
         createdAt: old?.createdAt || Date.now(),
         updatedAt: Date.now(),
