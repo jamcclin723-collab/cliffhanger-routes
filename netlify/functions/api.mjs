@@ -7,6 +7,8 @@
 //   POST   /api/claim              -> { name }  claim a name for this phone
 //   GET    /api/names              -> setter mode: every claimed name
 //   POST   /api/unclaim            -> setter mode: { name }  free a name up for another phone
+//   POST   /api/movecode           -> { name }  this phone gets a 6-letter code (15 min) to move its names
+//   POST   /api/move               -> { code }  this phone takes over the names, routes and sends of the code's phone
 //
 // Ownership: each phone sends a random id in x-device. The server only ever stores a hash of it
 // and never returns it. The first phone to use a name owns it; a send can be removed by the phone
@@ -136,6 +138,33 @@ export default async (req) => {
       await store.delete(`names/${nk}`);
       await setSendOwner(store, nk, null);
       return json({ ok: true });
+    }
+
+    if (parts[0] === "movecode" && method === "POST") {
+      if (!dev) return bad("This browser can't save changes. Try turning off private browsing.");
+      const b = await req.json().catch(() => ({}));
+      const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let code = "";
+      for (let i = 0; i < 6; i++) code += abc[Math.floor(Math.random() * abc.length)];
+      await store.setJSON(`moves/${code}`, { dev, name: clean(b.name, 30), exp: Date.now() + 15 * 60 * 1000 });
+      return json({ code, minutes: 15 });
+    }
+
+    if (parts[0] === "move" && method === "POST") {
+      if (!dev) return bad("This browser can't save changes. Try turning off private browsing.");
+      const b = await req.json().catch(() => ({}));
+      const code = clean(b.code, 12).toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const mv = code.length === 6 ? await store.get(`moves/${code}`, { type: "json" }) : null;
+      if (!mv || mv.exp < Date.now()) return bad("That code didn't work or has expired. Make a new one on the old phone.", 404);
+      await store.delete(`moves/${code}`);
+      const from = mv.dev;
+      if (from !== dev) {
+        const [n, r, s2] = await Promise.all([getAll(store, "names/"), getAll(store, "routes/"), getAll(store, "sends/")]);
+        const fix = (list) => Promise.all(list.filter(([, v]) => v && v.dev === from).map(([k, v]) => store.setJSON(k, { ...v, dev })));
+        await Promise.all([fix(n), fix(r), fix(s2)]);
+      }
+      const mine = (await getAll(store, "names/")).filter(([, v]) => v && v.dev === dev).map(([, v]) => v.name);
+      return json({ ok: true, name: mv.name || mine[0] || "", names: mine });
     }
 
     if (parts[0] === "routes" && method === "POST") {

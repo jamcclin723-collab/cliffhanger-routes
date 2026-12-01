@@ -31,6 +31,15 @@ npm install
 netlify deploy --prod
 ```
 
+## Use it like an app
+
+- **iPhone:** open the site in Safari → Share → **Add to Home Screen**.
+- **Android:** open it in Chrome → ⋮ menu → **Install app** (or **Add to Home screen**).
+
+It gets the NI icon, opens full screen, and always shows the latest version, so there's nothing to update.
+
+**Keeping your name:** the home-screen app can count as a new phone. In Safari (or on your old phone), open ☰ → **Get a move code**. Then in the app, open ☰ → **I have a code** and type it. Your name, routes and sends move over. Codes work once and expire after 15 minutes. A setter can also free up a name as a backup.
+
 ## Setting a route
 
 Tap **Set a route**, pinch to zoom in, then:
