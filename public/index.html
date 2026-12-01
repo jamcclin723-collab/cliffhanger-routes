@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cliffhanger Routes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, gallery-clean slate (from the user's reference), quiet confidence.
+   IDEA: the gym's own hand-drawn area blueprint, pinned at center like the hero object.
+   PICTURE: the live, zoomable area map with every route's start marked in its tape colour.
+   COLOUR and TYPE: slate fields #3d4c54 -> #5a6b72, light ink, route tape colours as the only accents; DM Sans.
+   LAYOUT: left rail, top nav, three-column hero, bottom info band, then routes and climbers. */
+:root{color-scheme:dark;--bg:#46565d;--bg2:#5b6c73;--rail:#3a4950;--band:#4c5c63;--panel:#56666d;--line:rgba(255,255,255,.12);--ink:#f3f5f6;--mute:#aab7bc;--soft:#c9d2d5;--btn:#5f7077}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.app{display:grid;grid-template-columns:100px minmax(0,1fr);min-height:100vh}
+.rail{background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;position:sticky;top:0;height:100vh}
+.menu{width:100%;height:100px;border:0;background:#4b5b62;display:grid;place-items:center}
+.menu svg{width:26px}
+.dots{margin-top:auto;padding-bottom:28px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.dots button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;padding:0}
+.dots button.on{border-color:#fff;transform:scale(1.15)}
+.dots .lbl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13px;color:var(--mute);margin-bottom:6px}
+main{background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 62%,var(--bg) 100%)}
+header{display:flex;align-items:center;gap:24px;padding:34px clamp(20px,5vw,64px) 0}
+.logo{font-size:30px;font-weight:500;letter-spacing:-.01em;margin-right:auto}
+.logo span{color:#93a5ac}
+nav{display:flex;gap:32px;align-items:center}
+nav a{color:var(--soft);text-decoration:none;font-size:15px;padding:8px 0;border-bottom:2px solid transparent}
+nav a.on{color:#fff;border-color:#8c9ca2}
+.ic{background:none;border:0;padding:8px;color:var(--soft);display:grid}
+.btn{background:var(--btn);border:0;padding:14px 24px;font-weight:500;font-size:15px;color:#fff;min-height:44px;transition:background .2s}
+.btn:hover{background:#6c7e85}.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.hero{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:clamp(20px,3vw,48px);padding:40px clamp(20px,5vw,64px) 48px;align-items:center;min-height:540px}
+.prog .n{font-size:17px}
+.bar{height:3px;background:rgba(255,255,255,.15);margin:10px 0 16px}.bar i{display:block;height:100%;background:#93a5ac;width:0;transition:width .6s}
+.prog h3{margin:0 0 6px;font-size:17px;font-weight:600}
+.prog p{margin:0;font-size:13px;color:var(--mute);line-height:1.8}
+.stack{height:440px;display:flex;align-items:stretch;gap:10px;padding:0 4%;filter:drop-shadow(0 30px 34px rgba(0,0,0,.25))}
+.strip{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--soft)}
+.seg{display:flex;flex-direction:column-reverse;gap:3px;width:100%;min-height:6px;transition:height .7s cubic-bezier(.2,.8,.2,1)}
+.seg i{flex:1;min-height:4px;border-radius:5px;box-shadow:inset 0 -10px 14px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.35)}
+.seg.none{background:rgba(255,255,255,.1);border-radius:5px}
+.uplist{max-height:360px;overflow:auto;display:grid;margin-top:4px}
+.uplist button{display:flex;gap:4px;align-items:center;background:none;border:0;padding:7px 0;text-align:left;font-size:14px;color:var(--soft);border-bottom:1px solid var(--line)}
+.uplist button:hover{color:#fff}.uplist b{width:40px;color:#fff;font-weight:600}.uplist p{font-size:13px;color:var(--mute);margin:0}
+.brd{display:grid;gap:6px}
+.br{display:grid;grid-template-columns:minmax(0,1.2fr) 70px minmax(0,2fr);align-items:center;gap:18px;background:var(--panel);padding:12px 18px}
+.br.hd{background:none;padding-block:0 4px;font-size:13px;color:var(--mute)}
+.rn{background:none;border:0;padding:0;text-align:left;display:flex;align-items:center;gap:8px;min-height:44px}
+.rn small{display:block;font-size:13px;color:var(--mute)}.rn:hover .nm{text-decoration:underline}
+.g2{font-size:22px;font-weight:600;text-align:center}.br.hd .g2{font-size:13px;font-weight:400}
+.ticks{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tk{background:rgba(0,0,0,.16);padding:5px 10px;font-size:14px}.tk.me{background:#2f7a4c}
+.add{min-height:36px;border:1px dashed rgba(255,255,255,.4);background:none;padding:0 12px;font-size:14px}
+.add.done{border-style:solid;border-color:#5fd38a;color:#a6ecbb}
+.strip b{font-size:20px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}.strip small{font-size:13px}
+.strip.on small{color:#fff;text-decoration:underline}
+.blk{display:grid;place-items:center;font-weight:600;font-size:26px;text-shadow:0 1px 3px rgba(0,0,0,.35);color:#fff;box-shadow:inset 0 -20px 30px rgba(0,0,0,.15)}
+.chip{display:inline-flex;align-items:center;gap:10px;background:rgba(0,0,0,.14);padding:8px 14px;border-radius:8px;font-size:14px}
+.chip b{width:10px;height:10px;border-radius:50%;background:#93d7a5}
+h1{font-size:clamp(32px,3.4vw,44px);line-height:1.05;font-weight:600;margin:18px 0 14px;text-wrap:balance}
+.lead{font-size:14px;color:var(--soft);margin:0 0 26px;max-width:36ch}
+.band{display:grid;grid-template-columns:minmax(0,1.6fr) 170px minmax(0,1fr);background:var(--band);border-top:1px solid var(--line)}
+.band>div{padding:26px 30px}
+.cap{font-size:13px;letter-spacing:.06em;color:var(--soft);margin:0 0 14px}
+.newest{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.newest button,.lb button{background:none;border:0;padding:0;text-align:left}
+.newest strong,.lb strong{display:block;font-weight:500;font-size:15px}
+.newest small,.lb small{color:var(--mute);font-size:13px}
+.tile{padding:0!important;background:#d5d9db;display:grid;cursor:pointer;border:0}
+.tile svg{width:100%;height:100%;min-height:150px}
+.lb{display:grid;gap:10px}.lb button{display:flex;justify-content:space-between;width:100%;gap:12px}
+.sec{padding:clamp(36px,4vw,64px) clamp(20px,5vw,64px)}
+.sec h2{font-size:28px;font-weight:600;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px;font-size:15px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.filters input,.filters select,.field input,.field textarea{background:rgba(0,0,0,.16);border:1px solid var(--line);padding:10px 14px;min-height:44px;font-size:16px}
+.filters input{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{display:grid;grid-template-columns:110px 1fr;background:var(--panel);border:0;padding:0;text-align:left;min-height:120px;transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+.card .th{background:#d5d9db;display:grid}.card .th svg{width:100%;height:100%}
+.card .bd{padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.gr{font-size:24px;font-weight:600;line-height:1.1}
+.nm{font-weight:500}.meta{font-size:13px;color:var(--mute);margin-top:auto}
+.sent{color:#93d7a5}
+.empty{padding:28px;background:rgba(0,0,0,.1);color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:500;font-size:13px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(255,255,255,.04)}
+/* sheets */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column}
+.sheet.open{display:flex}
+.sh-top{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--rail)}
+.sh-top h3{margin:0;font-size:18px;font-weight:600;margin-right:auto}
+.sh-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.sh-map{position:relative;min-height:0;background:#2f3c42}
+.sh-side{overflow:auto;padding:22px;border-left:1px solid var(--line)}
+.vp{position:absolute;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#d5d9db}
+.mapcard .vp{border-radius:4px}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.zb{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
+.zb button{min-width:44px;height:44px;border:0;background:rgba(40,52,58,.85);color:#fff;font-size:18px;padding:0 12px}
+.tools{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;right:10px}
+.tools button{height:44px;border:0;background:rgba(40,52,58,.88);color:#fff;padding:0 14px;font-size:15px;display:flex;align-items:center;gap:8px}
+.tools button.on{background:#fff;color:#22303a}
+.tools i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.tools .num{width:18px;height:18px;border-radius:50%;background:#fff;color:#22303a;font-size:11px;display:grid;place-items:center}
+.tools button.on svg g{fill:#22303a}.tools button.on svg path{stroke:#22303a}
+.hint{pointer-events:none;transition:opacity .5s;position:absolute;left:10px;bottom:10px;right:180px;font-size:13px;background:rgba(40,52,58,.85);padding:8px 12px;color:#e7ecee}
+.field{display:grid;gap:6px;margin-bottom:18px}.field>span{font-size:13px;color:var(--mute)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;min-width:44px;border:1px solid var(--line);background:rgba(0,0,0,.12);padding:0 12px}
+.pick button.on{background:#fff;color:#22303a;border-color:#fff}
+.pick .c{width:44px;border-radius:50%;padding:0;border:3px solid transparent}
+.pick .c.on{border-color:#fff;box-shadow:0 0 0 2px #22303a inset}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px}
+.tog input{width:22px;height:22px}
+.big{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}.big .gr{font-size:44px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin:12px 0 20px}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 22px}
+.who span{background:rgba(0,0,0,.15);padding:6px 12px;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.drawer{position:fixed;inset:0;z-index:30;display:none;background:rgba(20,28,32,.55)}
+.drawer.open{display:block}
+.drawer .pn{width:min(380px,100%);height:100%;background:var(--rail);padding:24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.drawer a{color:#fff;text-decoration:none;font-size:20px;padding:6px 0}
+.modal{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgba(20,28,32,.6);padding:16px}
+.modal.open{display:grid}
+.modal .pn{background:var(--rail);padding:26px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 12px;font-size:22px;font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#22303a;padding:12px 18px;z-index:50;display:none;max-width:90vw}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:1100px){.hero{grid-template-columns:200px minmax(0,1fr)}.hero .intro{grid-column:1/-1;order:-1}.stack{height:380px}}
+@media(max-width:760px){
+ .app{grid-template-columns:1fr}.rail{display:none}
+ header{padding:14px 16px 0;gap:10px}nav{display:none}.logo{font-size:24px}
+ header .btn{padding:10px 14px}
+ .hero{grid-template-columns:1fr;padding:20px 16px 28px;gap:20px;min-height:0}
+ .stack{height:240px;gap:4px;padding:0}.strip small{font-size:11px}.strip b{font-size:14px}
+ .br{grid-template-columns:minmax(0,1fr) 54px;gap:8px 12px;padding:12px 14px}.br .ticks{grid-column:1/-1}.br.hd{display:none}
+ .band{grid-template-columns:1fr}.band .tile{height:170px}
+ .newest{grid-template-columns:1fr}
+ .sh-body{grid-template-columns:1fr;grid-template-rows:minmax(320px,64vh) auto;overflow:auto}
+ .sh-side{border-left:0;overflow:visible}
+ .tools{flex-wrap:nowrap;overflow-x:auto;left:8px;right:8px;top:8px;gap:5px;scrollbar-width:none}
+ .tools button{flex:none;height:40px;padding:0 11px;font-size:14px}
+ .hint{left:8px;right:8px;bottom:58px;font-size:12px;padding:6px 10px}
+ .zb{right:8px;bottom:8px}.zb button{height:40px;min-width:40px}
+ .card{grid-template-columns:96px 1fr}
+ .hide-s{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <aside class="rail">
+  <button class="menu" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 26 18" fill="none" stroke="#fff" stroke-width="2"><path d="M1 1h24M9 9h16M15 17h10"/></svg></button>
+  <div class="dots" id="railDots"><span class="lbl">Filter by colour</span></div>
+ </aside>
+ <main>
+  <header>
+   <div class="logo">Cliff<span>hang</span>er.</div>
+   <nav>
+    <a href="#home" class="on">Home</a><a href="#routes">The board</a>
+    <button class="ic" id="searchBtn" aria-label="Search routes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+   </nav>
+   <button class="btn" id="setBtn">Set a route</button>
+   <button class="ic" id="menuBtn2" aria-label="Open menu" style="display:none"><svg width="24" viewBox="0 0 26 18" fill="none" stroke="#fff" stroke-width="2"><path d="M1 1h24M9 9h16M15 17h10"/></svg></button>
+  </header>
+
+  <section class="hero" id="home">
+   <div class="prog">
+    <div class="n" id="pN">/00</div>
+    <div class="bar"><i style="width:100%"></i></div>
+    <h3>Up right now</h3>
+    <div class="uplist" id="uplist"><p>Loading routes…</p></div>
+   </div>
+   <div class="stack" id="stack" aria-label="Routes by tape colour"></div>
+   <div class="intro">
+    <span class="chip"><b></b><span id="areaName">Cliffhanger area</span></span>
+    <h1>Every route on the wall, mapped</h1>
+    <p class="lead">Put up a climb, tag it with a tape colour and grade, then circle the start and top on the area blueprint so anyone can find it. Tap a grade to see its routes.</p>
+    <button class="btn" id="setBtn2">Set a new route</button>
+   </div>
+  </section>
+
+  <div class="band">
+   <div><p class="cap">NEWEST ROUTES</p><div class="newest" id="newest"></div></div>
+   <button class="tile" id="tile" aria-label="Open newest route"></button>
+   <div><p class="cap">MOST SENT</p><div class="lb" id="lb"></div></div>
+  </div>
+
+  <section class="sec" id="routes">
+   <h2>The board</h2>
+   <p class="sub" id="routesSub">Every climb currently up. Sent one? Add your name to its row.</p>
+   <div class="filters">
+    <input id="q" type="search" placeholder="Search routes or names" aria-label="Search routes">
+    <select id="fColor" aria-label="Colour"><option value="">All colours</option></select>
+    <select id="fGrade" aria-label="Grade"><option value="">All grades</option></select>
+    <select id="fSort" aria-label="Sort"><option value="easy">Easiest first</option><option value="new">Newest first</option><option value="hard">Hardest first</option><option value="pop">Most sent</option></select>
+   </div>
+   <div class="brd" id="grid"></div>
+  </section>
+ </main>
+</div>
+
+<!-- route detail -->
+<div class="sheet" id="detail" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+ <div class="sh-top"><button class="ic" data-close aria-label="Back"><svg width="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="dTitle">Route</h3></div>
+ <div class="sh-body"><div class="sh-map" id="dMap"></div><div class="sh-side" id="dSide"></div></div>
+</div>
+
+<!-- editor -->
+<div class="sheet" id="editor" role="dialog" aria-modal="true" aria-labelledby="eTitle">
+ <div class="sh-top"><button class="ic" data-close aria-label="Cancel"><svg width="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3 id="eTitle">Set a route</h3><button class="btn" id="eSave">Save route</button></div>
+ <div class="sh-body">
+  <div class="sh-map"><div id="eMap" style="position:absolute;inset:0"></div>
+   <div class="tools" id="eTools">
+    <button data-m="pan">Pan</button>
+    <button data-m="start"><i style="background:#3ddc7a"></i>Start</button>
+    <button data-m="move"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 12C4 12 4 2 9 2s5 10 8 10" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Path</button>
+    <button data-m="foot"><svg width="12" height="16" viewBox="-8 -14 16 26" aria-hidden="true"><g fill="#fff"><ellipse cx="0" cy="3" rx="6.5" ry="9.5"/><circle cx="-4" cy="-10" r="2.4"/><circle cx=".5" cy="-11.5" r="2.4"/><circle cx="4.8" cy="-9.5" r="2.2"/></g></svg>Feet</button>
+    <button data-m="end"><i style="background:#ffb020"></i>Top</button>
+    <button data-a="undo">Undo</button><button data-a="clear">Clear</button>
+   </div>
+   <div class="hint" id="eHint">Pinch or use + to zoom in, then pick “Circle start” and draw a loop around the start holds.</div>
+  </div>
+  <div class="sh-side">
+   <label class="field"><span>Route name</span><input id="eName" maxlength="60" placeholder="e.g. Crimp Tax"></label>
+   <div class="field"><span>Tape colour</span><div class="pick" id="eColors"></div></div>
+   <div class="field"><span>Grade</span><div class="pick" id="eGrades"></div></div>
+   <label class="field"><span>Beta notes (optional)</span><textarea id="eNotes" rows="3" maxlength="400" placeholder="Match on the sloper, heel hook left"></textarea></label>
+   <label class="tog"><input type="checkbox" id="eShow" checked> Show my name as the setter</label>
+   <p class="note" id="eMarks">Nothing marked yet.</p>
+  </div>
+ </div>
+</div>
+
+<div class="drawer" id="drawer"><div class="pn">
+ <div class="logo" style="margin:0 0 10px">Cliff<span>hang</span>er.</div>
+ <a href="#home" data-x>Home</a><a href="#routes" data-x>The board</a>
+ <hr style="border:0;border-top:1px solid var(--line);width:100%">
+ <div><p class="note" style="margin:0 0 6px">Your name on the board</p><button class="btn ghost" id="renameBtn">Change my name</button></div>
+ <button class="btn ghost" data-x style="margin-top:auto">Close</button>
+</div></div>
+
+<div class="modal" id="modal"><div class="pn" id="mBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS=[['Red','#e5484d'],['Orange','#f76b15'],['Yellow','#ffd60a'],['Green','#30a46c'],['Teal','#12a594'],['Blue','#3e8ef7'],['Purple','#8e4ec6'],['Pink','#e93d82'],['White','#f2f2f2'],['Black','#1b1b1b']];
+const CMAP=Object.fromEntries(COLORS);
+const GRADES=['VB','V0','V1','V2','V3','V4','V5','V6','V7','V8','V9','V10','V11','V12'];
+const gi=g=>GRADES.indexOf(g);
+const MK={start:'#3ddc7a',end:'#ffb020'};
+const SAMPLE_W=1600,SAMPLE_H=1000;
+const SAMPLE='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="#e9ecee"/><g stroke="#c9d0d4" stroke-width="1">${Array.from({length:40},(_,i)=>`<path d="M${i*40} 0V1000"/>`).join('')}${Array.from({length:25},(_,i)=>`<path d="M0 ${i*40}H1600"/>`).join('')}</g><rect x="60" y="60" width="1480" height="880" fill="none" stroke="#5b6c73" stroke-width="4" stroke-dasharray="18 12"/><text x="800" y="500" text-anchor="middle" font-family="sans-serif" font-size="40" fill="#5b6c73">Area drawing coming soon</text><text x="800" y="556" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#7d8b91">Top-down view of the Cliffhanger area</text></svg>`);
+const AREA_NAME='Cliffhanger area'; // change to your area's name
+const MAP_URL='map.svg';            // the top-down area map, placed next to index.html
+const S={routes:[],sends:{},map:{url:SAMPLE,w:SAMPLE_W,h:SAMPLE_H},loaded:false,online:true};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3600)}
+function routeMap(){return S.map}
+const same=(a,b)=>String(a).toLowerCase()===String(b).toLowerCase();
+function myName(){return lsGet('ch-name')||''}
+function nameOf(n){return n||'Someone'}
+function sendersOf(rid){return S.sends[rid]||[]}
+function isMine(rid){const n=myName();return !!n&&sendersOf(rid).some(x=>same(x,n))}
+function mySends(){return Object.fromEntries(S.routes.filter(r=>isMine(r.id)).map(r=>[r.id,1]))}
+/* ---------- server ---------- */
+const API={
+ async state(){const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
+ async call(method,path,body){
+  for(let t=0;t<3;t++){
+   const r=await fetch('/api/'+path,{method,headers:{'content-type':'application/json','x-gym-code':lsGet('ch-code')||''},body:body?JSON.stringify(body):undefined});
+   if(r.status===401){if(!(await askCode(t>0)))throw new Error('A gym code is needed to make changes.');continue}
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j}
+  throw new Error('That gym code did not work.')}};
+function askCode(wrong){return new Promise(res=>{closeModal.res=res;
+ modal(`<h3>Gym code</h3><p class="note">${wrong?'That code did not work. Try again.':'Ask the setters for the code. You only need to enter it once on this phone.'}</p><label class="field"><span>Code</span><input id="mCode" autocomplete="off"></label><div class="row"><button class="btn" id="mOk">Continue</button><button class="btn ghost" data-mclose>Cancel</button></div>`);
+ const i=$('#mCode');i.focus();const ok=()=>{const v=i.value.trim();if(!v)return i.focus();lsSet('ch-code',v);closeModal.res=null;$('#modal').classList.remove('open');res(true)};
+ $('#mOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}})}
+async function refresh(){try{const d=await API.state();S.routes=(d.routes||[]).filter(r=>CMAP[r.color]&&gi(r.grade)>=0);S.sends=d.sends||{};S.online=true}
+ catch(e){if(S.online)toast("Can't reach the route list right now.");S.online=false}
+ S.loaded=true;schedule()}
+function label(r){return r.name||`${r.color} ${r.grade}`}
+
+/* ---------- drawing helpers ---------- */
+function pathD(p,w,h){let d='';for(let i=0;i<p.length;i+=2)d+=(i?'L':'M')+(p[i]*w).toFixed(1)+' '+(p[i+1]*h).toFixed(1);return d}
+function centroid(p){let x=0,y=0,n=p.length/2;for(let i=0;i<p.length;i+=2){x+=p[i];y+=p[i+1]}return[x/n,y/n]}
+function smooth(P){const f=v=>v.toFixed(1);if(P.length<3)return 'M'+P.map(p=>f(p[0])+' '+f(p[1])).join('L');
+ let d=`M${f(P[0][0])} ${f(P[0][1])}`;
+ for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+  d+=`C${f(p1[0]+(p2[0]-p0[0])/6)} ${f(p1[1]+(p2[1]-p0[1])/6)} ${f(p2[0]-(p3[0]-p1[0])/6)} ${f(p2[1]-(p3[1]-p1[1])/6)} ${f(p2[0])} ${f(p2[1])}`}
+ return d}
+function marksSVG(marks,w,h,k,color,edit){
+ marks=marks||[];const tc=esc(CMAP[color]||'#ffffff');let loops='',labels='',seqS='',feet='',badges='',legacy='';
+ const halo=`stroke="#1d272c" stroke-width="${4*k}" paint-order="stroke"`;
+ for(const m of marks){
+  if(m.t==='line'){const d=pathD(m.p,w,h);legacy+=`<path d="${d}" fill="none" stroke="#1d272c" stroke-opacity=".55" stroke-width="${8*k}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${tc}" stroke-width="${4.5*k}" stroke-dasharray="${11*k} ${8*k}" stroke-linecap="round" stroke-linejoin="round"/>`}
+  else if(m.t==='start'||m.t==='end'){const d=pathD(m.p,w,h),c=MK[m.t];let ty=1,tx=0;for(let i=1;i<m.p.length;i+=2)if(m.p[i]<ty){ty=m.p[i];tx=m.p[i-1]}
+   loops+=`<path d="${d}Z" fill="${c}" fill-opacity=".24" stroke="#1d272c" stroke-opacity=".7" stroke-width="${8*k}" stroke-linejoin="round"/><path d="${d}Z" fill="none" stroke="${c}" stroke-width="${4.5*k}" stroke-linejoin="round"/>`;
+   labels+=`<text x="${tx*w}" y="${ty*h-11*k}" font-size="${16*k}" font-weight="700" font-family="DM Sans,sans-serif" fill="${c}" ${halo} text-anchor="middle">${m.t==='start'?'START':'TOP'}</text>`}
+  else if(m.t==='foot'){const x=m.p[0]*w,y=m.p[1]*h;
+   feet+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(-12)" fill="#fff" stroke="#1d272c" stroke-width="${2*k}"><ellipse cx="0" cy="${3*k}" rx="${6.5*k}" ry="${9.5*k}"/><circle cx="${-4*k}" cy="${-10*k}" r="${2.4*k}"/><circle cx="${0.5*k}" cy="${-11.5*k}" r="${2.4*k}"/><circle cx="${4.8*k}" cy="${-9.5*k}" r="${2.2*k}"/></g>`}}
+ const st=marks.find(m=>m.t==='start'),tp=[...marks].reverse().find(m=>m.t==='end'),mv=marks.filter(m=>m.t==='move');
+ const seq=[];if(st)seq.push(centroid(st.p));mv.forEach(m=>seq.push(m.p));if(tp)seq.push(centroid(tp.p));
+ if(seq.length>1&&(mv.length||!marks.some(m=>m.t==='line'))){const d=smooth(seq.map(([x,y])=>[x*w,y*h]));
+  seqS=`<path d="${d}" fill="none" stroke="#1d272c" stroke-opacity=".55" stroke-width="${8.5*k}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${tc}" stroke-width="${4.5*k}" stroke-dasharray="${12*k} ${8*k}" stroke-linecap="round"/>`}
+ mv.forEach((m,i)=>{const x=m.p[0]*w,y=m.p[1]*h;
+  if(edit)badges+=`<circle cx="${x}" cy="${y}" r="${7*k}" fill="#fff" stroke="#1d272c" stroke-width="${2.5*k}"/><circle cx="${x}" cy="${y}" r="${2.5*k}" fill="${tc}"/>`});
+ return legacy+loops+seqS+feet+badges+labels}
+function startPt(r){const m=(r.marks||[]).find(m=>m.t==='start');if(!m)return null;let x=0,y=0,n=m.p.length/2;for(let i=0;i<m.p.length;i+=2){x+=m.p[i];y+=m.p[i+1]}return[x/n,y/n]}
+function thumb(r){
+ const M=routeMap(r);const pts=(r.marks||[]).flatMap(m=>m.p);
+ let x0=0,y0=0,x1=1,y1=1;
+ if(pts.length){x0=1;y0=1;x1=0;y1=0;for(let i=0;i<pts.length;i+=2){x0=Math.min(x0,pts[i]);x1=Math.max(x1,pts[i]);y0=Math.min(y0,pts[i+1]);y1=Math.max(y1,pts[i+1])}
+  const pad=.06;x0-=pad;y0-=pad;x1+=pad;y1+=pad;const mw=.22;if(x1-x0<mw){const c=(x0+x1)/2;x0=c-mw/2;x1=c+mw/2}if(y1-y0<mw){const c=(y0+y1)/2;y0=c-mw/2;y1=c+mw/2}}
+ const vw=(x1-x0)*M.w,vh=(y1-y0)*M.h,k=vw/260;
+ return `<svg viewBox="${x0*M.w} ${y0*M.h} ${vw} ${vh}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="${esc(M.url)}" width="${M.w}" height="${M.h}"/>${marksSVG(r.marks,M.w,M.h,k*1.4,r.color)}</svg>`}
+
+/* ---------- zoomable map viewer ---------- */
+function Viewer(host,o){
+ host.innerHTML='<div class="vp"><div class="stage"><img alt="Area map"><svg></svg></div><div class="zb"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit">Fit</button></div></div>';
+ const vp=host.querySelector('.vp'),st=host.querySelector('.stage'),img=host.querySelector('img'),svg=host.querySelector('svg');
+ const V={mode:o.mode||'pan',marks:o.marks||[],color:o.color,cur:null,dots:o.dots||[]};
+ let w,h,s=1,tx=0,ty=0,fitS=1,fitted=false;
+ V.setMap=m=>{w=m.w;h=m.h;st.style.width=w+'px';st.style.height=h+'px';img.src=m.url;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);fitted=false;home()};
+ function apply(){st.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;V.draw()}
+ function fit(){const r=vp.getBoundingClientRect();if(!r.width||!r.height)return;fitS=Math.min(r.width/w,r.height/h);s=fitS;tx=(r.width-w*s)/2;ty=(r.height-h*s)/2;fitted=true;apply()}
+ function home(){fit();if(fitted&&o.focus){const b=o.focus,r=vp.getBoundingClientRect(),bw=Math.max(b[2]-b[0],.12)*w,bh=Math.max(b[3]-b[1],.12)*h;
+  const ns=Math.min(Math.max(Math.min(r.width/bw,r.height/bh)*.82,fitS),fitS*6);s=ns;tx=r.width/2-(b[0]+b[2])/2*w*s;ty=r.height/2-(b[1]+b[3])/2*h*s;apply()}}
+ function zoomAt(f,cx,cy){const ns=Math.min(Math.max(s*f,fitS*.8),fitS*14);tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;apply()}
+ V.draw=()=>{const k=1/s;let out=marksSVG(V.marks,w,h,k,V.color,!!o.onChange);
+  if(V.cur)out+=marksSVG([V.cur],w,h,k,V.color);
+  out+=V.dots.map(d=>`<circle data-rid="${esc(d.id)}" cx="${d.x*w}" cy="${d.y*h}" r="${13*k}" fill="${esc(CMAP[d.color]||'#999')}" stroke="${d.sent?'#5fd38a':'#fff'}" stroke-width="${3*k}" style="cursor:pointer"><title>${esc(d.title)}</title></circle>`).join('');
+  svg.innerHTML=out};
+ V.setMode=m=>{V.mode=m};V.fit=fit;
+ const P=new Map();let g=null;
+ const loc=e=>{const r=vp.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+ vp.addEventListener('pointerdown',e=>{V.touched=true;if(e.target.closest('.zb'))return;const p=loc(e);P.set(e.pointerId,p);
+  try{vp.setPointerCapture(e.pointerId)}catch(_){}
+  if(P.size===2){V.cur=null;const [a,b]=[...P.values()];g={pinch:1,d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,s,tx,ty};V.draw()}
+  else if(P.size===1){g={x:p.x,y:p.y,tx,ty,moved:0,rid:e.target.dataset?.rid};
+   const q=[+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4)];
+   if(V.mode==='start'||V.mode==='end')V.cur={t:V.mode,p:q};
+   else if(V.mode==='move'){let best=null,bd=22;for(const m of V.marks)if(m.t==='move'){const d=Math.hypot(m.p[0]*w*s+tx-p.x,m.p[1]*h*s+ty-p.y);if(d<bd){bd=d;best=m}}
+    if(best)g.drag=best;else g.tap=q}
+   else if(V.mode!=='pan')g.tap=q}});
+ vp.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!g)return;const p=loc(e);P.set(e.pointerId,p);
+  if(g.pinch&&P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+   const ns=Math.min(Math.max(g.s*d/g.d,fitS*.8),fitS*14);const wx=(g.mx-g.tx)/g.s,wy=(g.my-g.ty)/g.s;s=ns;tx=mx-wx*s;ty=my-wy*s;apply();return}
+  g.moved=Math.max(g.moved,Math.hypot(p.x-g.x,p.y-g.y));
+  if(g.drag){g.drag.p=[+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4)];V.draw();return}
+  if(V.cur){const c=V.cur.p,lx=c[c.length-2]*w*s+tx,ly=c[c.length-1]*h*s+ty;if(Math.hypot(p.x-lx,p.y-ly)>3){c.push(+((p.x-tx)/s/w).toFixed(4),+((p.y-ty)/s/h).toFixed(4));V.draw()}}
+  else if(V.mode==='pan'){tx=g.tx+p.x-g.x;ty=g.ty+p.y-g.y;apply()}});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(V.cur&&P.size===0){const c=V.cur.p;let x0=1,x1=0,y0=1,y1=0;for(let i=0;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);y0=Math.min(y0,c[i+1]);y1=Math.max(y1,c[i+1])}
+   if(Math.max((x1-x0)*w,(y1-y0)*h)*s<22){const R=.021*Math.max(w,h),cx=c[0]*w,cy=c[1]*h,q=[];for(let a=0;a<20;a++){q.push(+((cx+R*Math.cos(a/20*6.2832))/w).toFixed(4),+((cy+R*Math.sin(a/20*6.2832))/h).toFixed(4))}V.cur.p=q}
+   V.marks.push(V.cur);o.onChange&&o.onChange();V.cur=null;V.draw()}
+  else if(g&&g.drag&&P.size===0){o.onChange&&o.onChange()}
+  else if(g&&g.tap&&!g.pinch&&g.moved<10&&P.size===0){V.marks.push({t:V.mode,p:g.tap});o.onChange&&o.onChange();V.draw()}
+  else if(g&&!g.pinch&&g.moved<8&&g.rid&&o.onTap)o.onTap(g.rid);
+  if(P.size===0)g=null;else if(P.size===1){const p=[...P.values()][0];g={x:p.x,y:p.y,tx,ty,moved:99}}};
+ vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+ if(o.wheel!==false)vp.addEventListener('wheel',e=>{e.preventDefault();V.touched=true;const p=loc(e);zoomAt(e.deltaY<0?1.15:1/1.15,p.x,p.y)},{passive:false});
+ host.querySelector('.zb').addEventListener('click',e=>{const z=e.target.dataset.z;if(!z)return;V.touched=true;const r=vp.getBoundingClientRect();
+  if(z==='fit')fit();else zoomAt(z==='in'?1.5:1/1.5,r.width/2,r.height/2)});
+ const ro=new ResizeObserver(()=>{if(!fitted||!V.touched)home();else apply()});ro.observe(vp);
+ V.setMap(o.map);return V}
+
+/* ---------- rendering ---------- */
+function renderHero(){
+ const total=S.routes.length,byG=[...S.routes].sort((a,b)=>gi(a.grade)-gi(b.grade)||label(a).localeCompare(label(b)));
+ $('#pN').textContent='/'+String(total).padStart(2,'0');
+ $('#uplist').innerHTML=!S.loaded?'<p>Loading routes…</p>':total?byG.map(r=>`<button data-open="${esc(r.id)}"><b>${esc(r.grade)}</b><span class="sw" style="background:${esc(CMAP[r.color])}"></span><span>${esc(label(r))}</span></button>`).join(''):'<p>No routes up yet.</p>';
+ $('#areaName').textContent=`${AREA_NAME} · ${total} route${total===1?'':'s'}`;
+ const hi=Math.max(6,...S.routes.map(r=>gi(r.grade))),gs=GRADES.slice(0,hi+1),by=g=>byG.filter(r=>r.grade===g),max=Math.max(1,...gs.map(g=>by(g).length)),fg=$('#fGrade').value;
+ $('#stack').innerHTML=gs.map(g=>{const rs=by(g);return `<button class="strip${fg===g?' on':''}" data-rg="${g}" aria-label="${rs.length} ${g} routes"><b>${rs.length||''}</b><span class="seg${rs.length?'':' none'}" style="height:${(rs.length/max*78).toFixed(1)}%">${rs.map(r=>`<i style="background:${esc(CMAP[r.color])}" title="${esc(label(r))}"></i>`).join('')}</span><small>${g}</small></button>`}).join('')}
+function block(r,extra=''){return `<div class="blk" style="background:${esc(CMAP[r.color])};${r.color==='White'||r.color==='Yellow'?'color:#22303a;text-shadow:none;':''}${extra}">${esc(r.grade)}</div>`}
+function renderBand(){
+ const nw=[...S.routes].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ const item=(r,sub)=>`<button data-open="${esc(r.id)}"><strong><span class="sw" style="background:${esc(CMAP[r.color])}"></span>${esc(label(r))} · ${esc(r.grade)}</strong><small>${sub}</small></button>`;
+ $('#newest').innerHTML=nw.length?nw.slice(0,2).map(r=>item(r,`${sendersOf(r.id).length} send${sendersOf(r.id).length===1?'':'s'} · ${esc(new Date(r.createdAt||0).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}`)).join(''):'<small style="color:var(--mute)">Nothing set yet. Be the first.</small>';
+ $('#tile').innerHTML=nw[0]?block(nw[0],'font-size:48px;min-height:150px'):'';$('#tile').dataset.open=nw[0]?.id||'';
+ const pop=[...S.routes].map(r=>[r,sendersOf(r.id).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('#lb').innerHTML=pop.length?pop.map(([r,n])=>item(r,`${n} send${n===1?'':'s'}`)).join(''):'<small style="color:var(--mute)">No sends logged yet.</small>'}
+function filtered(){
+ const q=$('#q').value.trim().toLowerCase(),fc=$('#fColor').value,fg=$('#fGrade').value,so=$('#fSort').value;
+ let a=S.routes.filter(r=>(!fc||r.color===fc)&&(!fg||r.grade===fg)&&(!q||label(r).toLowerCase().includes(q)||sendersOf(r.id).some(u=>nameOf(u).toLowerCase().includes(q))));
+ const sorts={new:(a,b)=>(b.createdAt||0)-(a.createdAt||0),easy:(a,b)=>gi(a.grade)-gi(b.grade)||label(a).localeCompare(label(b)),hard:(a,b)=>gi(b.grade)-gi(a.grade),pop:(a,b)=>sendersOf(b.id).length-sendersOf(a.id).length};
+ return a.sort(sorts[so])}
+function renderGrid(){
+ const a=filtered(),ms=mySends();
+ $('#routesSub').textContent=S.routes.length?`${a.length} of ${S.routes.length} routes. Sent one? Tap “I sent it” to add your name to its row.`:'Every climb currently up. Sent one? Add your name to its row.';
+ const rows=a.map(r=>{const who=sendersOf(r.id);return `<div class="br"><button class="rn" data-open="${esc(r.id)}"><span class="sw" style="background:${esc(CMAP[r.color])}"></span><span><span class="nm">${esc(label(r))}</span><small>${esc(r.color)}${r.showSetter?' · set by '+esc(nameOf(r.setter)):''} · see map</small></span></button><div class="g2">${esc(r.grade)}</div><div class="ticks">${who.map(u=>`<span class="tk${same(u,myName())?' me':''}">${esc(nameOf(u))}</span>`).join('')}<button class="add${ms[r.id]?' done':''}" data-tick="${esc(r.id)}">${ms[r.id]?'✓ You sent it':'+ I sent it'}</button></div></div>`}).join('');
+ $('#grid').innerHTML=a.length?`<div class="br hd"><span>Route</span><span class="g2">Grade</span><span>Sent by</span></div>${rows}`
+  :`<div class="empty">${!S.online?"Can't reach the route list right now. Check your connection.":S.loaded?(S.routes.length?'No routes match these filters.':'No routes yet. Tap “Set a route” after you put one up.'):'Loading routes…'}</div>`;
+ resolveNames([...new Set(a.flatMap(r=>sendersOf(r.id).concat(r.setter||[])))])}
+function resolveNames(){}
+function renderRail(){const f=$('#fColor').value;
+ $('#railDots').innerHTML='<span class="lbl">Filter by colour</span>'+COLORS.map(([n,c])=>`<button data-rc="${n}" class="${f===n?'on':''}" style="background:${c}" aria-label="${n} routes" title="${n}"></button>`).join('')}
+let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderAll()})}
+function renderAll(){renderHero();renderBand();renderGrid();renderRail();if(D.open)renderDetailSide();route()}
+
+/* ---------- route detail ---------- */
+const D={open:null,viewer:null};
+function openDetail(id){const r=S.routes.find(x=>x.id===id);if(!r)return false;
+ D.open=id;$('#detail').classList.add('open');$('#dTitle').textContent=label(r);
+ const pts=(r.marks||[]).flatMap(m=>m.p);let fb=null;if(pts.length){fb=[1,1,0,0];for(let i=0;i<pts.length;i+=2){fb[0]=Math.min(fb[0],pts[i]);fb[2]=Math.max(fb[2],pts[i]);fb[1]=Math.min(fb[1],pts[i+1]);fb[3]=Math.max(fb[3],pts[i+1])}}
+ D.viewer=Viewer($('#dMap'),{map:routeMap(r),marks:(r.marks||[]).slice(),color:r.color,focus:fb});
+ renderDetailSide();return true}
+function renderDetailSide(){const r=S.routes.find(x=>x.id===D.open);if(!r){closeSheets();return}
+ const who=sendersOf(r.id),sent=!!mySends()[r.id],canDel=true;
+ D.viewer.marks=(r.marks||[]).slice();D.viewer.color=r.color;D.viewer.draw();
+ $('#dTitle').textContent=label(r);
+ $('#dSide').innerHTML=`<div class="big"><span class="gr">${esc(r.grade)}</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>${esc(r.color)} tape</span></div>
+  <h2 style="margin:0 0 4px;font-size:24px;font-weight:600">${esc(label(r))}</h2>
+  <p class="note" style="margin:0">${r.showSetter&&r.setter?'Set by '+esc(nameOf(r.setter))+' · ':''}${esc(new Date(r.createdAt||0).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</p>
+  <div class="legend"><span><span class="sw" style="background:${MK.start}"></span>Start</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>Path</span><span><svg width="11" height="15" viewBox="-8 -14 16 26" style="vertical-align:-2px;margin-right:6px" aria-hidden="true"><g fill="#fff" stroke="#1d272c" stroke-width="1.5"><ellipse cx="0" cy="3" rx="6.5" ry="9.5"/><circle cx="-4" cy="-10" r="2.4"/><circle cx=".5" cy="-11.5" r="2.4"/><circle cx="4.8" cy="-9.5" r="2.2"/></g></svg>Feet</span><span><span class="sw" style="background:${MK.end}"></span>Top</span></div>
+  ${r.notes?`<p style="margin:0 0 20px">${esc(r.notes)}</p>`:''}
+  <button class="btn" id="sendBtn" style="width:100%;${sent?'background:#2f7a4c':''}">${sent?'✓ Sent. Tap to undo':'I sent this'}</button>
+  <p class="cap" style="margin-top:24px">SENT BY ${who.length}</p>
+  <div class="who">${who.length?who.map(u=>`<span>${esc(nameOf(u))}</span>`).join(''):'<span class="note" style="background:none;padding:0">Nobody yet. Get the first send.</span>'}</div>
+  ${canDel?`<div class="row"><button class="btn ghost" id="editBtn">Edit route</button><button class="btn ghost" id="delBtn">Take down</button></div>`:''}`;
+ resolveNames(who.concat(r.setter||[]))}
+async function toggleSend(r=D.open,b=$('#sendBtn')){if(!r||!(await ensureName()))return;if(b)b.disabled=true;
+ const n=myName(),mine=isMine(r),prev=sendersOf(r);
+ S.sends[r]=mine?prev.filter(x=>!same(x,n)):prev.concat(n);schedule();
+ try{await API.call(mine?'DELETE':'POST','sends',{routeId:r,name:n})}catch(e){S.sends[r]=prev;toast('Could not save that. '+e.message)}
+ if(b)b.disabled=false;refresh()}
+function askDelete(){const r=S.routes.find(x=>x.id===D.open);modal(`<h3>Take down ${esc(label(r))}?</h3><p class="note">The route and its list of sends disappear for everyone.</p><div class="row" style="margin-top:16px"><button class="btn" id="mYes">Take it down</button><button class="btn ghost" data-mclose>Keep it</button></div>`);
+ $('#mYes').onclick=async()=>{try{await API.call('DELETE','routes/'+r.id);S.routes=S.routes.filter(x=>x.id!==r.id);closeModal();refresh();location.hash='routes';toast('Route taken down.')}catch(e){toast('Could not remove it. '+(e?.message||''))}}}
+
+/* ---------- editor ---------- */
+const E={};
+function openEditor(id){
+ const r=id&&S.routes.find(x=>x.id===id);if(id&&!r)return false;
+ Object.assign(E,{id:r?.id||null,color:r?.color||'',grade:r?.grade||'',marks:r?JSON.parse(JSON.stringify(r.marks||[])):[]});
+ $('#eTitle').textContent=r?'Edit route':'Set a route';$('#eName').value=r?.name||'';$('#eNotes').value=r?.notes||'';$('#eShow').checked=r?r.showSetter!==false:true;
+ $('#editor').classList.add('open');
+ E.v=Viewer($('#eMap'),{map:S.map,marks:E.marks,color:E.color,onChange:()=>{const l=E.marks[E.marks.length-1];if(l?.t==='start')setTool('move');else if(l?.t==='end')setTool('pan');edUpdate()}});
+ setTool(E.marks.length?'pan':'start');edPick();edUpdate();return true}
+function setTool(m){E.v.setMode(m);const hn=$('#eHint');hn.style.opacity=1;clearTimeout(setTool.t);setTool.t=setTimeout(()=>hn.style.opacity=0,4500);document.querySelectorAll('#eTools [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('#eHint').textContent={pan:'Drag to move. Pinch or use + to zoom in on the spot first.',start:'Tap the start (or draw a loop around it).',move:'Tap points to bend the path through the area, like a spline. Drag a handle to adjust it.',foot:'Tap where feet go (kicks, foot blocks).',end:'Tap the finish (or draw a loop around it).'}[m]}
+function edPick(){
+ $('#eColors').innerHTML=COLORS.map(([n,c])=>`<button class="c${E.color===n?' on':''}" data-c="${n}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('');
+ $('#eGrades').innerHTML=GRADES.map(g=>`<button class="${E.grade===g?'on':''}" data-g="${g}">${g}</button>`).join('')}
+function edUpdate(){const n=t=>E.marks.filter(m=>m.t===t).length;
+ $('#eMarks').textContent=E.marks.length?`Marked: ${n('start')?'start':'no start yet'}, ${n('move')} path point${n('move')===1?'':'s'}, ${n('foot')} foot spot${n('foot')===1?'':'s'}, ${n('end')?'top':'no top yet'}.`:'Nothing marked yet. Tap Start, then Path points, then Top.'}
+async function saveRoute(){
+ if(!E.color)return toast('Pick the tape colour.');if(!E.grade)return toast('Pick a grade.');
+ if(!E.marks.some(m=>m.t==='start'))return toast('Mark the start on the map first.');
+ if(!(await ensureName()))return;
+ const doc={id:E.id||undefined,name:$('#eName').value.trim().slice(0,60),color:E.color,grade:E.grade,notes:$('#eNotes').value.trim().slice(0,400),showSetter:$('#eShow').checked,setter:myName(),marks:E.marks};
+ const b=$('#eSave');b.disabled=true;
+ try{const j=await API.call('POST','routes',doc);toast(E.id?'Route updated.':'Route saved. Nice set!');await refresh();location.hash='route-'+j.id}
+ catch(e){toast('Could not save. '+e.message)}
+ b.disabled=false}
+
+/* ---------- name, modal, drawer ---------- */
+function modal(html){$('#mBody').innerHTML=html;$('#modal').classList.add('open')}
+function closeModal(){$('#modal').classList.remove('open');if(closeModal.res){closeModal.res(false);closeModal.res=null}}
+function ensureName(force){
+ if(!force&&myName())return Promise.resolve(true);
+ return new Promise(res=>{closeModal.res=res;
+  modal(`<h3>What's your name?</h3><p class="note">It goes next to the routes you send, like signing the whiteboard. Saved on this phone.</p><label class="field"><span>Your name</span><input id="mName" maxlength="30" autocomplete="name" value="${esc(myName())}"></label><div class="row"><button class="btn" id="mOk">Save</button><button class="btn ghost" data-mclose>Cancel</button></div>`);
+  const i=$('#mName');i.focus();
+  const ok=()=>{const v=i.value.trim().slice(0,30);if(!v)return i.focus();lsSet('ch-name',v);closeModal.res=null;$('#modal').classList.remove('open');res(true);schedule()};
+  $('#mOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}})}
+
+/* ---------- routing ---------- */
+function closeSheets(){$('#detail').classList.remove('open');$('#editor').classList.remove('open');D.open=null;E.open=null}
+function route(){if(!S.ready)return;const h=location.hash.slice(1);
+ if(h.startsWith('route-')){const id=h.slice(6);if(D.open!==id){closeSheets();if(!openDetail(id)&&S.loaded&&!S.routes.length)location.hash='routes'}return}
+ if(h==='set'){if(!E.open){closeSheets();E.open='new';openEditor()}return}
+ if(h.startsWith('edit-')){const id=h.slice(5);if(E.open!==id){closeSheets();if(openEditor(id))E.open=id}return}
+ if(D.open||E.open)closeSheets()}
+function onHash(){route();const h=location.hash.slice(1);
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+(h||'home')));
+ if(['home','routes'].includes(h))document.getElementById(h).scrollIntoView()}
+window.addEventListener('hashchange',onHash);
+
+/* ---------- events ---------- */
+$('#fColor').innerHTML+=COLORS.map(([n])=>`<option>${n}</option>`).join('');
+$('#fGrade').innerHTML+=GRADES.map(g=>`<option>${g}</option>`).join('');
+['q','fColor','fGrade','fSort'].forEach(id=>$('#'+id).addEventListener('input',()=>{renderGrid();renderRail();renderHero()}));
+document.addEventListener('click',e=>{
+ const o=e.target.closest('[data-open]');if(o&&o.dataset.open){if($('#modal').classList.contains('open'))closeModal();location.hash='route-'+o.dataset.open;return}
+ const rc=e.target.closest('[data-rc]');if(rc){const f=$('#fColor');f.value=f.value===rc.dataset.rc?'':rc.dataset.rc;renderGrid();renderRail();renderHero();$('#routes').scrollIntoView();return}
+ if(e.target.closest('[data-close]')){location.hash=D.open?'routes':'home';return}
+ if(e.target.closest('[data-mclose]')||e.target.id==='modal'){closeModal();return}
+ if(e.target.closest('[data-x]')||e.target.id==='drawer'){$('#drawer').classList.remove('open')}
+ if(e.target.id==='sendBtn')toggleSend();
+ const tk=e.target.closest('[data-tick]');if(tk){toggleSend(tk.dataset.tick,tk);return}
+ const rg=e.target.closest('[data-rg]');if(rg){const f=$('#fGrade');f.value=f.value===rg.dataset.rg?'':rg.dataset.rg;renderGrid();renderHero();$('#routes').scrollIntoView();return}
+ if(e.target.id==='delBtn')askDelete();
+ if(e.target.id==='editBtn'){const id=D.open;location.hash='edit-'+id}
+ const cb=e.target.closest('#eColors [data-c]');if(cb){E.color=cb.dataset.c;E.v.color=E.color;E.v.draw();edPick()}
+ const gb=e.target.closest('#eGrades [data-g]');if(gb){E.grade=gb.dataset.g;edPick()}
+ const tb=e.target.closest('#eTools [data-m]');if(tb)setTool(tb.dataset.m);
+ const ab=e.target.closest('#eTools [data-a]');if(ab){if(ab.dataset.a==='undo')E.marks.pop();else E.marks.length=0;E.v.draw();edUpdate()}
+});
+['setBtn','setBtn2'].forEach(id=>$('#'+id).onclick=()=>location.hash='set');
+$('#eSave').onclick=saveRoute;
+['menuBtn','menuBtn2'].forEach(id=>$('#'+id).onclick=()=>$('#drawer').classList.add('open'));
+$('#searchBtn').onclick=()=>{$('#routes').scrollIntoView();$('#q').focus()};
+$('#renameBtn').onclick=()=>{$('#drawer').classList.remove('open');ensureName(true)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').classList.contains('open'))closeModal();else if(D.open||E.open)location.hash='routes'}});
+const mq=matchMedia('(max-width:760px)');const mqf=()=>{$('#menuBtn2').style.display=mq.matches?'grid':'none'};mq.addEventListener('change',mqf);mqf();
+renderAll();
+
+/* ---------- data ---------- */
+(async()=>{
+ await new Promise(res=>{const im=new Image();im.onload=()=>{S.map={url:MAP_URL,w:im.naturalWidth,h:im.naturalHeight};res()};im.onerror=res;im.src=MAP_URL});
+ S.ready=true;await refresh();onHash();
+ setInterval(()=>{if(document.visibilityState==='visible'&&!D.open&&!E.open)refresh()},20000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+})();
+}
+</script>
+</body>
+</html>
