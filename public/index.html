@@ -148,6 +148,8 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
 .modal.open{display:grid}
 .modal .pn{background:var(--rail);padding:26px;width:min(440px,100%);max-height:90vh;overflow:auto}
 .modal h3{margin:0 0 12px;font-size:22px;font-weight:600}
+.claims{display:grid;gap:6px;max-height:42vh;overflow:auto}.claims div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(0,0,0,.15);padding:6px 6px 6px 12px}
+.claims button{min-height:36px;padding:0 12px;font-size:13px}
 .pill{display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.2);border:1px solid rgba(255,176,32,.45);color:#fff;padding:8px 12px;font-size:13px;min-height:40px;white-space:nowrap}
 .pill i{width:8px;height:8px;border-radius:50%;background:#ffb020;flex:none}.pill em{font-style:normal}.pill b{font-weight:400}.pill span{color:var(--mute);margin-left:2px}.pill[hidden]{display:none}
 .adm>span{color:#ffcf75!important}.adm[hidden]{display:none}
@@ -272,6 +274,7 @@ html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
  <a href="#home" data-x>Home</a><a href="#routes" data-x>The board</a>
  <hr style="border:0;border-top:1px solid var(--line);width:100%">
  <div><p class="note" style="margin:0 0 6px">Your name on the board</p><button class="btn ghost" id="renameBtn">Change my name</button></div>
+ <div id="nameAdmin" hidden><p class="note" style="margin:10px 0 6px;color:#ffcf75">Claimed names (setter mode). Free one up so the person can use it on a new phone.</p><div id="claimList" class="claims"></div></div>
  <button class="btn ghost" data-x style="margin-top:auto">Close</button>
 </div></div>
 
@@ -295,6 +298,7 @@ const MAP_URL='map.svg';            // the top-down area map, placed next to ind
 const S={routes:[],sends:{},map:{url:SAMPLE,w:SAMPLE_W,h:SAMPLE_H},loaded:false,online:true};
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
+function deviceId(){let d=lsGet('ch-dev');if(!d||d.length<16){const a=new Uint8Array(18);crypto.getRandomValues(a);d=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');lsSet('ch-dev',d)}return d}
 
 function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3600)}
 function routeMap(){return S.map}
@@ -306,10 +310,10 @@ function isMine(rid){const n=myName();return !!n&&sendersOf(rid).some(x=>same(x,
 function mySends(){return Object.fromEntries(S.routes.filter(r=>isMine(r.id)).map(r=>[r.id,1]))}
 /* ---------- server ---------- */
 const API={
- async state(){const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
+ async state(){const r=await fetch('/api/state',{cache:'no-store',headers:{'x-device':deviceId()}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
  async call(method,path,body){
   for(let t=0;t<3;t++){
-   const r=await fetch('/api/'+path,{method,headers:{'content-type':'application/json','x-gym-code':lsGet('ch-code')||'','x-setter-mode':isAdmin()?'1':''},body:body?JSON.stringify(body):undefined});
+   const r=await fetch('/api/'+path,{method,headers:{'content-type':'application/json','x-gym-code':lsGet('ch-code')||'','x-setter-mode':isAdmin()?'1':'','x-device':deviceId()},body:body?JSON.stringify(body):undefined});
    if(r.status===401){if(!(await askCode(t>0)))throw new Error('A gym code is needed to make changes.');continue}
    const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Server error '+r.status));return j}
   throw new Error('That gym code did not work.')}};
@@ -317,7 +321,7 @@ function askCode(wrong){return new Promise(res=>{closeModal.res=res;
  modal(`<h3>Gym code</h3><p class="note">${wrong?'That code did not work. Try again.':'Ask the setters for the code. You only need to enter it once on this phone.'}</p><label class="field"><span>Code</span><input id="mCode" autocomplete="off"></label><div class="row"><button class="btn" id="mOk">Continue</button><button class="btn ghost" data-mclose>Cancel</button></div>`);
  const i=$('#mCode');i.focus();const ok=()=>{const v=i.value.trim();if(!v)return i.focus();lsSet('ch-code',v);closeModal.res=null;$('#modal').classList.remove('open');res(true)};
  $('#mOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}})}
-async function refresh(){try{const d=await API.state();S.routes=(d.routes||[]).filter(r=>CMAP[r.color]&&gi(r.grade)>=0);S.sends=d.sends||{};S.online=true}
+async function refresh(){try{const d=await API.state();S.routes=(d.routes||[]).filter(r=>CMAP[r.color]&&gi(r.grade)>=0);S.sends=d.sends||{};S.myNames=d.myNames||[];S.online=true}
  catch(e){if(S.online)toast("Can't reach the route list right now.");S.online=false}
  S.loaded=true;schedule()}
 /* ---------- setter mode (hidden) ---------- */
@@ -329,7 +333,7 @@ function adminOn(){lsSet('ch-admin','1');renderAdmin();schedule();toast('Setter 
 function adminOff(){lsSet('ch-admin','');renderAdmin();schedule();toast('Setter mode off.')}
 let taps=[];
 document.addEventListener('click',e=>{if(!e.target.closest('.logo'))return;const t=Date.now();taps=taps.filter(x=>t-x<2500);taps.push(t);
- if(taps.length>=5){taps=[];if(isAdmin())toast('Setter mode is already on.');else{$('#drawer').classList.remove('open');adminOn()}}});
+ if(taps.length>=3){taps=[];if(isAdmin())toast('Setter mode is already on.');else{$('#drawer').classList.remove('open');adminOn()}}});
 async function adminSend(rid,name,add){if(!name)return;try{await API.call(add?'POST':'DELETE','sends',{routeId:rid,name});const l=sendersOf(rid).filter(x=>!same(x,name));S.sends[rid]=add?l.concat(name):l;schedule();refresh()}catch(e){toast('Could not save that. '+e.message)}}
 function label(r){return r.name||`${r.color} ${r.grade}`}
 
@@ -475,7 +479,7 @@ function openDetail(id){const r=S.routes.find(x=>x.id===id);if(!r)return false;
  D.viewer=Viewer($('#dMap'),{map:routeMap(r),marks:(r.marks||[]).slice(),color:r.color,focus:fb});
  renderDetailSide();return true}
 function renderDetailSide(){const r=S.routes.find(x=>x.id===D.open);if(!r){closeSheets();return}
- const who=sendersOf(r.id),sent=!!mySends()[r.id],canDel=true;
+ const who=sendersOf(r.id),sent=!!mySends()[r.id],canDel=r.mine||isAdmin();
  D.viewer.marks=(r.marks||[]).slice();D.viewer.color=r.color;D.viewer.draw();
  $('#dTitle').textContent=label(r);
  $('#dSide').innerHTML=`<div class="big"><span class="gr">${esc(r.grade)}</span><span><span class="sw" style="background:${esc(CMAP[r.color])}"></span>${esc(r.color)} tape</span></div>
@@ -499,6 +503,7 @@ function askDelete(){const r=S.routes.find(x=>x.id===D.open);modal(`<h3>Take dow
 /* ---------- editor ---------- */
 const E={};
 function openEditor(id){
+ {const r0=id&&S.routes.find(x=>x.id===id);if(r0&&!r0.mine&&!isAdmin()){toast('Only the phone that set this route can edit it.');location.hash='route-'+id;return true}}
  const r=id&&S.routes.find(x=>x.id===id);if(id&&!r)return false;
  Object.assign(E,{id:r?.id||null,color:r?.color||'',grade:r?.grade||'',marks:r?JSON.parse(JSON.stringify(r.marks||[])):[]});
  $('#eTitle').textContent=r?'Edit route':'Set a route';$('#eName').value=r?.name||'';$('#eNotes').value=r?.notes||'';$('#eShow').checked=r?r.showSetter!==false:true;
@@ -529,9 +534,11 @@ function closeModal(){$('#modal').classList.remove('open');if(closeModal.res){cl
 function ensureName(force){
  if(!force&&myName())return Promise.resolve(true);
  return new Promise(res=>{closeModal.res=res;
-  modal(`<h3>What's your name?</h3><p class="note">It goes next to the routes you send, like signing the whiteboard. Saved on this phone.</p><label class="field"><span>Your name</span><input id="mName" maxlength="30" autocomplete="name" value="${esc(myName())}"></label><div class="row"><button class="btn" id="mOk">Save</button><button class="btn ghost" data-mclose>Cancel</button></div>`);
+  modal(`<h3>What's your name?</h3><p class="note">It goes next to the routes you send, like signing the whiteboard. This phone keeps it, and nobody else can use it.</p><label class="field"><span>Your name</span><input id="mName" maxlength="30" autocomplete="name" value="${esc(myName())}"></label><p class="note" id="mNameMsg" style="color:#ffcf75"></p><div class="row"><button class="btn" id="mOk">Save</button><button class="btn ghost" data-mclose>Cancel</button></div>`);
   const i=$('#mName');i.focus();
-  const ok=()=>{const v=i.value.trim().slice(0,30);if(!v)return i.focus();lsSet('ch-name',v);closeModal.res=null;$('#modal').classList.remove('open');res(true);schedule()};
+  const ok=async()=>{const v=i.value.trim().slice(0,30);if(!v)return i.focus();const b=$('#mOk');b.disabled=true;
+   try{await API.call('POST','claim',{name:v});lsSet('ch-name',v);closeModal.res=null;$('#modal').classList.remove('open');res(true);refresh()}
+   catch(e){$('#mNameMsg').textContent=e.message;b.disabled=false;i.focus()}};
   $('#mOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}})}
 
 /* ---------- routing ---------- */
@@ -571,7 +578,12 @@ document.addEventListener('click',e=>{
 });
 ['setBtn','setBtn2'].forEach(id=>$('#'+id).onclick=()=>location.hash='set');
 $('#eSave').onclick=saveRoute;
-['menuBtn','menuBtn2'].forEach(id=>$('#'+id).onclick=()=>$('#drawer').classList.add('open'));
+['menuBtn','menuBtn2'].forEach(id=>$('#'+id).onclick=()=>{$('#drawer').classList.add('open');loadClaims()});
+async function loadClaims(){const box=$('#nameAdmin');box.hidden=!isAdmin();if(!isAdmin())return;const l=$('#claimList');l.innerHTML='<p class="note">Loading…</p>';
+ try{const j=await API.call('GET','names');l.innerHTML=j.names.length?j.names.map(n=>`<div><span>${esc(n.name)}</span><button class="btn ghost" data-unclaim="${esc(n.name)}">Free up</button></div>`).join(''):'<p class="note">No names claimed yet.</p>'}
+ catch(e){l.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+document.addEventListener('click',async e=>{const u=e.target.closest('[data-unclaim]');if(!u||!isAdmin())return;u.disabled=true;
+ try{await API.call('POST','unclaim',{name:u.dataset.unclaim});toast(`“${u.dataset.unclaim}” is free. The next phone to use it gets it.`);loadClaims()}catch(err){toast(err.message);u.disabled=false}});
 $('#searchBtn').onclick=()=>{$('#routes').scrollIntoView();$('#q').focus()};
 $('#renameBtn').onclick=()=>{$('#drawer').classList.remove('open');ensureName(true)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const f=document.querySelector('.sh-map.fs');if(f){f.classList.remove('fs');return}if($('#modal').classList.contains('open'))closeModal();else if(D.open||E.open)location.hash='routes'}});

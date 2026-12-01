@@ -51,13 +51,14 @@ Pick the tape colour and grade, then save. **Undo** removes the last mark.
 
 For setting routes on someone else's behalf, or fixing names that got messed up. Any setter who knows the trick can use it, with no code.
 
-**Turn it on:** tap the **NI Routes** logo 5 times quickly. A small "Setter mode" tag appears at the top.
+**Turn it on:** tap the **NI Routes** logo 3 times quickly. A small "Setter mode" tag appears at the top.
 - **Set a route:** a "Set by" box appears, so you can type anyone's name (it suggests names already on the board). It works when editing old routes too.
 - **Open a route:** each name under "Sent by" gets an × to remove it, and an "Add a name" box lets you add anyone's send.
 
 **Turn it off:** tap the "Setter mode" tag. Your own name goes back to being the default. Setter mode stays on, on that phone only, until you turn it off.
+- **Free up a name:** in setter mode, open the ☰ menu to see every claimed name. Tap **Free up** next to someone's name, for example after they get a new phone. The next phone to use that name gets it, along with their existing sends.
 
-It's hidden, not locked: anyone who discovers the 5 taps can use it. If you set a gym code (below), it still applies in setter mode, so outsiders can't make changes.
+It's hidden, not locked: anyone who discovers the 3 taps can use it. If you set a gym code (below), it still applies in setter mode, so outsiders can't make changes.
 
 ## Optional: a gym code
 
@@ -75,6 +76,6 @@ Then open the address it prints (usually http://localhost:8888).
 
 ## Notes
 
-- Names aren't accounts. Each phone remembers the name typed in, the same way people sign a whiteboard. Change it from the ☰ menu.
-- Anyone (with the code, if set) can edit or take down any route.
+- **No accounts. Each phone owns its name.** The first phone to use a name claims it, and nobody else can use that name or remove its sends. Only the phone that set a route can edit it or take it down. A route set for someone else in setter mode belongs to whoever claims that name. Setter mode can do all of this for anyone.
+- If someone gets a new phone, switches browsers, or clears their browser data, a setter frees up their name (setter mode, then ☰ menu), and they type it again on the new phone.
 - The board refreshes every 20 seconds and whenever the app is reopened.
